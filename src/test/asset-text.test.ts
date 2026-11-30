@@ -1,4 +1,5 @@
 import * as assert from "assert";
+import { join } from "path";
 import type { TextDocument } from "vscode";
 import { assetText } from "../asset-text";
 import { fileIcon } from "../file-icon";
@@ -27,7 +28,8 @@ suite("file icon", () => {
     ({ fileName, languageId }) as TextDocument;
 
   test("matches the file name first", () => {
-    assert.ok(fileIcon(doc("C:\\repo\\package.json", "json")).endsWith("/npm.png"));
+    // The platform's own separator: CI runs on Linux, where basename ignores backslashes
+    assert.ok(fileIcon(doc(join("repo", "package.json"), "json")).endsWith("/npm.png"));
   });
 
   test("falls back to the language, then to text", () => {
