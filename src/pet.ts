@@ -4,7 +4,8 @@ import { readSettings } from "./settings";
 
 export type Mood = "busy" | "content" | "hungry" | "asleep";
 
-const brainrot = readSettings().lines === "brainrot";
+const settings = readSettings();
+const brainrot = settings.clawd.talk.lines === "brainrot";
 // Every line comes in the default and the brainrot preset
 const v = (plain: string, spicy: string) => (brainrot ? spicy : plain);
 
@@ -61,10 +62,10 @@ export function petMood(busy: boolean, idleMs: number): Mood {
   if (busy) {
     return "busy";
   }
-  if (idleMs < 10 * MINUTE) {
+  if (idleMs < settings.clawd.moods.hungryAfter * MINUTE) {
     return "content";
   }
-  return idleMs < 60 * MINUTE ? "hungry" : "asleep";
+  return idleMs < settings.clawd.moods.asleepAfter * MINUTE ? "hungry" : "asleep";
 }
 
 const moodIcons: Record<Mood, string> = {
@@ -803,7 +804,7 @@ export function petChatter(mood: Mood, sessionMs: number, folder?: string, task?
   const situation = [...situationLines(mood, minutes, new Date(), folder), ...(stats ? statsLines(stats, others) : []), ...petCountLines(pets)];
   const roll = Math.random();
   const line = pick(roll < 0.5 && moment.length > 0 ? moment : roll < 0.75 && situation.length > 0 ? situation : general);
-  if (line === moodIcons[mood] || Math.random() >= 0.25) {
+  if (line === moodIcons[mood] || Math.random() >= settings.clawd.talk.emojis / 100) {
     return line;
   }
   const emojis = moodEmojis[mood];

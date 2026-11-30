@@ -18,8 +18,9 @@ export function readPetUrl() {
   }
 }
 
-export function petButtons(url?: string) {
-  return url ? [{ label: "Pet Clawd", url: `${url}/pet` }] : undefined;
+// An empty label means the user doesn't want the button
+export function petButtons(url?: string, label = "Pet Clawd") {
+  return url && label ? [{ label, url: `${url}/pet` }] : undefined;
 }
 
 // The worker's answer comes from the internet, so only a plain count gets through

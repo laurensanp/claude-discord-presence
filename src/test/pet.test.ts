@@ -145,6 +145,8 @@ suite("Pet", () => {
       assert.strictEqual(petButtons(parsePetUrl(text)), undefined, text);
     }
     assert.ok(petButtons("https://a")![0].label.length <= 32);
+    assert.strictEqual(petButtons("https://a", "Pet Krabbe")![0].label, "Pet Krabbe");
+    assert.strictEqual(petButtons("https://a", ""), undefined);
   });
 
   test("only a plain count from the worker gets through", () => {

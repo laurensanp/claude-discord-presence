@@ -17,7 +17,6 @@ import { readSettings } from "./settings";
 const CHECK_MS = 1_000;
 // Discord only displays about one update per 15 s
 const SEND_MS = 15_000;
-const PET_LINE_MS = 15_000;
 // Per new line, so Clawd wants something else about every 2.5 min, for a minute
 const WISH_CHANCE = 0.1;
 const WISH_MS = 60_000;
@@ -29,6 +28,12 @@ const PET_DONE_MS = 8_000;
 const PROJECT_TIME_MS = 15_000;
 const projectClock = new ProjectClock();
 const settings = readSettings();
+const PET_LINE_MS = settings.clawd.talk.every * 1000;
+const sees = settings.discordSees;
+// Discord's activity types: 0 Playing, 2 Listening, 3 Watching, 5 Competing
+const waitingType = { playing: 0, listening: 2, watching: 3, competing: 5 }[settings.status.waiting.as] as 0 | 2 | 3 | 5;
+// The user's own name for Clawd, in every line
+const named = (line: string) => line.replace(/\bClawd\b/g, () => settings.clawd.name);
 const PET_CHECK_MS = 5_000;
 const PET_CHECK_TIMEOUT_MS = 4_000;
 // Long enough to reach Discord, and how often someone pressing the button can make Clawd react
@@ -152,7 +157,7 @@ function rotate(mood: Mood, session: AppSession, stats: SessionStats, others: nu
     if (mood !== lastMood || Date.now() >= wishUntil) {
       wish = undefined;
     }
-    if (!wish && settings.wishes && Math.random() < WISH_CHANCE) {
+    if (!wish && settings.status.waiting.wishes && Math.random() < WISH_CHANCE) {
       wish = petWish(mood, action);
       wishUntil = Date.now() + WISH_MS;
     }
@@ -169,35 +174,36 @@ function rotate(mood: Mood, session: AppSession, stats: SessionStats, others: nu
 
 function buildActivity(found: AppSession, others: number) {
   // What the settings hide never reaches the card or Clawd's lines
-  const session = settings.showSessionName ? found : { ...found, name: undefined };
+  const session = sees.chat.name ? found : { ...found, name: undefined };
   const busy = session.status === "busy";
   const idleMs = Date.now() - (session.updatedAt ?? session.startedAt);
   const mood = petMood(busy, idleMs);
-  const folder = !settings.showFolder || session.cwd.includes("scratch-workspaces")
+  const folder = !sees.project.folder || session.cwd.includes("scratch-workspaces")
     ? undefined
     : basename(session.cwd);
   const read = readStats(session);
   const stats = {
     ...read,
-    action: settings.showFiles ? read.action : read.action?.replace(/^(Editing|Reading) .+$/, "$1 a file"),
-    branch: settings.showBranch ? read.branch : undefined,
-    model: settings.showModel ? read.model : undefined,
+    action: sees.project.files ? read.action : read.action?.replace(/^(Editing|Reading) .+$/, "$1 a file"),
+    branch: sees.project.branch ? read.branch : undefined,
+    model: sees.chat.model ? read.model : undefined,
   };
   const current = busy ? stats.action : undefined;
   rotate(mood, session, stats, others, folder, current);
   const action = busy ? (current ?? "Working") : "Waiting";
-  const step = busy && settings.showTaskSteps ? currentStep(stats) : undefined;
+  const step = busy && sees.chat.taskSteps ? currentStep(stats) : undefined;
   const model = modelName(stats.model);
   // No limit request when the card doesn't show it
-  const reset = settings.timer === "auto" || settings.timer === "limit" ? limitReset(busy) : undefined;
+  const timer = settings.status.timer;
+  const reset = timer === "auto" || timer === "limit" ? limitReset(busy) : undefined;
   const projectStart = projectClock.start(session.cwd, Date.now());
-  const showLimit = reset && (settings.timer === "limit" || Date.now() % 60_000 >= PROJECT_TIME_MS);
+  const showLimit = reset && (timer === "limit" || Date.now() % 60_000 >= PROJECT_TIME_MS);
   // While Claude works no wish shows: Playing puts the app's icon next to the name in voice
   const shownWish = busy ? undefined : wish;
   return {
     name: "Claude Code",
     // Discord lists Competing above a running game, only its own stream stays on top
-    type: busy ? (0 as const) : (shownWish?.type ?? (5 as const)),
+    type: busy ? (0 as const) : (shownWish?.type ?? waitingType),
     details: assetText(session.name ?? ""),
     // While there is a task list, the card takes turns between its step and the live action
     state: assetText(
@@ -208,13 +214,13 @@ function buildActivity(found: AppSession, others: number) {
     assets: {
       large_image: CLAUDE_ICON,
       large_text: assetText(model ? `${model} · Claude Code` : "Claude Code"),
-      small_image: settings.clawd ? CLAWD_ICON : undefined,
-      small_text: settings.clawd ? assetText(shownWish?.line ?? lastLine) : undefined,
+      small_image: sees.clawd ? CLAWD_ICON : undefined,
+      small_text: sees.clawd ? assetText(named(shownWish?.line ?? lastLine)) : undefined,
     },
     // Discord shows one timer: the countdown to the 5h limit reset, with "auto" at the start of every minute the project time
-    timestamps: settings.timer === "none" ? undefined : showLimit ? { end: reset } : { start: projectStart },
+    timestamps: timer === "none" ? undefined : showLimit ? { end: reset } : { start: projectStart },
     // A Pet Clawd button without Clawd makes no sense
-    buttons: settings.clawd ? petButtons(petUrl) : undefined,
+    buttons: sees.clawd ? petButtons(petUrl, settings.status.petButton) : undefined,
   };
 }
 
@@ -258,7 +264,7 @@ function check() {
   checkPets();
   const others = sessions.filter((other) => other.sessionId !== session.sessionId).length;
   const activity = buildActivity(session, others);
-  publishPetState(session, activity.assets.small_text ?? lastLine);
+  publishPetState(session, activity.assets.small_text ?? named(lastLine));
   if (!client) {
     connect();
     return;

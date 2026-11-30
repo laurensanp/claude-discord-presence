@@ -13,17 +13,49 @@
   $settingsFile = "$dir\settings.json"
   # The same as DEFAULT_SETTINGS in src/settings.ts, a unit test compares them
   $defaultSettings = @'
+//  (\/)   yo, my settings. change, save, done.
+// ( oo)   wrong value? I just use the default.
+// /|__|\
 {
-  "lines": "default",
-  "clawd": true,
-  "wishes": true,
-  "timer": "auto",
-  "showSessionName": true,
-  "showFolder": true,
-  "showFiles": true,
-  "showBranch": true,
-  "showTaskSteps": true,
-  "showModel": true
+  "clawd": {
+    "name": "Clawd",               // call me whatever you want
+
+    "talk": {
+      "lines":  "default",         // default | brainrot
+      "emojis": 25,                // % of lines with an extra emoji
+      "every":  15                 // seconds until I say something new, 15-600
+    },
+
+    "moods": {                     // working > content > hungry > asleep
+      "hungryAfter": 10,           // minutes without a prompt
+      "asleepAfter": 60
+    }
+  },
+
+  "status": {
+    "waiting": {
+      "as":     "competing",       // competing | playing | listening | watching
+      "wishes": true               // I sometimes pick one myself for a minute
+    },
+    "timer":     "auto",           // auto | limit | project | none
+    "petButton": "Pet Clawd"       // up to 32 characters, "" = no button
+  },
+
+  "discordSees": {                 // false = hidden
+    "clawd": true,
+
+    "chat": {
+      "name":      true,
+      "taskSteps": true,
+      "model":     true
+    },
+
+    "project": {
+      "folder": true,
+      "files":  true,              // false shows "Editing a file"
+      "branch": true
+    }
+  }
 }
 '@
   # Says what to undo: "installed" when this installer added Vencord, "enabled" when it was already there
@@ -537,14 +569,7 @@
     $wasRunning = [bool](Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.CommandLine -match "better-presence.companion" })
     New-SettingsFile
     Write-Section "Settings"
-    Write-Text "lines            `"default`" or `"brainrot`" (the same lines with slang and emojis)"
-    Write-Text "clawd            false hides Clawd and the Pet Clawd button from the card"
-    Write-Text "wishes           false keeps Clawd from switching to Playing, Listening or Watching"
-    Write-Text "timer            `"auto`", `"limit`" (5h limit reset), `"project`" (time in the folder) or `"none`""
-    Write-Text "showSessionName, showFolder, showFiles, showBranch, showTaskSteps, showModel"
-    Write-Text "                 false keeps that off Discord"
-    Write-Text "A wrong value falls back to its default."
-    Write-Host ""
+    Write-Text "The file opens in Notepad and explains each setting."
     # Notepad may open it as a tab in a window that's already open, so waiting for it to close doesn't work
     Start-Process notepad.exe -ArgumentList "`"$settingsFile`""
     Read-Host "  Save the file in Notepad, then press Enter here" | Out-Null

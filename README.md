@@ -66,22 +66,27 @@ Run the installer again to set it up later or turn it off.
 
 ### Settings
 
-Run the installer again and choose Settings. It opens `settings.json` in Notepad. Save it, press Enter in the installer and the companion restarts with the new settings. Updates keep your file.
+Run the installer again and choose Settings. It opens `settings.json` in Notepad, where a comment explains each setting. Save it, press Enter in the installer and the companion restarts with the new settings. Updates keep your file.
+
+Settings come in groups:
 
 | Setting | Default | What it does |
 |---|---|---|
-| `lines` | `"default"` | `"brainrot"`: Clawd says the same lines with slang and emojis ("Rude fr 😭") |
-| `clawd` | `true` | `false` hides Clawd and the Pet Clawd button from your status |
-| `wishes` | `true` | `false`: while waiting, Clawd doesn't switch to Playing, Listening or Watching |
-| `timer` | `"auto"` | `"auto"`: countdown to the 5h limit reset, the time in the folder at the start of each minute. `"limit"`: only the countdown, `"project"`: only the folder time, `"none"`: no timer |
-| `showSessionName` | `true` | `false` keeps the session name off Discord |
-| `showFolder` | `true` | `false` keeps the folder name off Discord |
-| `showFiles` | `true` | `false` shows "Editing a file" instead of the file name |
-| `showBranch` | `true` | `false` keeps the git branch out of Clawd's lines |
-| `showTaskSteps` | `true` | `false` hides the task list steps |
-| `showModel` | `true` | `false` hides the model, like Opus 5.5 |
+| `clawd.name` | `"Clawd"` | Clawd's name in every line, up to 32 characters |
+| `clawd.talk.lines` | `"default"` | `"brainrot"`: the same lines with slang and emojis ("Rude fr 😭") |
+| `clawd.talk.emojis` | `25` | percent of lines that get an extra emoji |
+| `clawd.talk.every` | `15` | seconds until Clawd says something new, 15 to 600 |
+| `clawd.moods.hungryAfter` | `10` | minutes without a prompt until Clawd gets hungry |
+| `clawd.moods.asleepAfter` | `60` | minutes without a prompt until Clawd falls asleep |
+| `status.waiting.as` | `"competing"` | your status while Claude waits: `competing`, `playing`, `listening` or `watching`. Only Competing was seen above a running game |
+| `status.waiting.wishes` | `true` | `false`: Clawd doesn't switch to Playing, Listening or Watching for a minute now and then |
+| `status.timer` | `"auto"` | `"auto"`: countdown to the 5h limit reset, the time in the folder at the start of each minute. `"limit"`: only the countdown, `"project"`: only the folder time, `"none"`: no timer |
+| `status.petButton` | `"Pet Clawd"` | the button's text, up to 32 characters, `""` hides it |
+| `discordSees.clawd` | `true` | `false` hides Clawd and the Pet Clawd button |
+| `discordSees.chat.name` / `.taskSteps` / `.model` | `true` | `false` keeps the session name, the task list step or the model off Discord |
+| `discordSees.project.folder` / `.files` / `.branch` | `true` | `false` keeps the folder, file names ("Editing a file") or the git branch off Discord |
 
-A wrong value falls back to its default. The VS Code extension only uses `lines`.
+A wrong value falls back to its default, a settings file from 0.10 still works. The VS Code extension only uses `clawd.talk.lines`.
 
 ### Add-on: Clawd Buddy
 
