@@ -1,7 +1,12 @@
 import { messages } from "./messages";
 import { currentStep, modelName, type SessionStats } from "./session-stats";
+import { readSettings } from "./settings";
 
 export type Mood = "busy" | "content" | "hungry" | "asleep";
+
+const brainrot = readSettings().lines === "brainrot";
+// Every line comes in the default and the brainrot preset
+const v = (plain: string, spicy: string) => (brainrot ? spicy : plain);
 
 const MINUTE = 60_000;
 // Clawd mostly says "I", and sometimes talks about itself by name
@@ -9,46 +14,46 @@ const NAME_CHANCE = 0.2;
 
 const lines: Record<Exclude<Mood, "busy">, string[]> = {
   content: [
-    "I'm wagging my claws *snip snip*",
-    "A new prompt, pretty please?",
-    "I'm watching the cursor blink. Blink back!",
-    "Clawd did a little dance. Nobody saw. Rude.",
-    "I'm sunbathing under your monitor",
-    "I'm practicing my sideways walk",
-    "All done! Do I get a treat?",
-    "Clawd is admiring the finished work",
-    "I'm polishing my shell for no reason",
-    "I'm blowing tiny bubbles",
-    "Clawd is doing laps around the taskbar",
-    "That went well. I'm taking all the credit.",
-    "I'm humming the build success song",
+    v("I'm wagging my claws *snip snip*", "I'm wagging my claws *snip snip* lol"),
+    v("A new prompt, pretty please?", "A new prompt, pretty please? 🥺"),
+    v("I'm watching the cursor blink. Blink back!", "I'm watching the cursor blink. Blink back! 👀"),
+    v("Clawd did a little dance. Nobody saw. Rude.", "Clawd did a little dance. Nobody saw. Rude fr 😭"),
+    v("I'm sunbathing under your monitor", "I'm sunbathing under your monitor, lowkey vibing 😎"),
+    v("I'm practicing my sideways walk", "I'm practicing my sideways walk. It's giving crab 🗿"),
+    v("All done! Do I get a treat?", "All done! Do I get a treat? 🥺"),
+    v("Clawd is admiring the finished work", "Clawd is admiring the finished work. Tuff."),
+    v("I'm polishing my shell for no reason", "I'm polishing my shell for no reason fr"),
+    v("I'm blowing tiny bubbles", "I'm blowing tiny bubbles 🫧"),
+    v("Clawd is doing laps around the taskbar", "Clawd is doing laps around the taskbar, no cap"),
+    v("That went well. I'm taking all the credit.", "That went well. I'm taking all the credit lol"),
+    v("I'm humming the build success song", "I'm humming the build success song 🎶"),
   ],
   hungry: [
-    "I'm hungry, feed me a prompt!",
-    "My tummy is rumbling in Morse code",
-    "Clawd is staring at you. Unblinkingly.",
-    "I miss you (and your prompts)",
-    "I'm nibbling on the scrollbar",
-    "Did you forget about me?",
-    "Clawd would do anything for one small prompt",
-    "I can smell a prompt from here",
-    "I'd trade a claw for some context",
-    "Clawd is writing a sad poem about snacks",
-    "I licked the screen. No prompts there either.",
-    "I'm getting hangry over here",
+    v("I'm hungry, feed me a prompt!", "I'm hungry bro, feed me a prompt! 😭"),
+    v("My tummy is rumbling in Morse code", "My tummy is rumbling in Morse code 💀"),
+    v("Clawd is staring at you. Unblinkingly.", "Clawd is staring at you. Unblinkingly. 🗿"),
+    v("I miss you (and your prompts)", "I miss you (and your prompts, mostly) 🥲"),
+    v("I'm nibbling on the scrollbar", "I'm nibbling on the scrollbar ngl"),
+    v("Did you forget about me?", "Did you forget about me? Fr? 😭"),
+    v("Clawd would do anything for one small prompt", "Clawd would do anything for one small prompt. Anything. 🙏"),
+    v("I can smell a prompt from here", "I can smell a prompt from here, no cap"),
+    v("I'd trade a claw for some context", "I'd trade a claw for some context fr"),
+    v("Clawd is writing a sad poem about snacks", "Clawd is writing a sad poem about snacks 🥲"),
+    v("I licked the screen. No prompts there either.", "I licked the screen. No prompts there either 💀"),
+    v("I'm getting hangry over here", "I'm getting hangry over here, bro"),
   ],
   asleep: [
-    "Clawd is asleep. Zzz…",
-    "I'm dreaming of infinite tokens",
-    "Shh, I'm napping on your keyboard",
-    "I'm dreaming of a sea without bugs",
-    "Clawd is curled up in the status bar",
-    "Do not wake me, I'm compiling a dream",
-    "I'm snoozing in the recycle bin",
-    "Clawd dreamed the tests passed",
-    "I'm hibernating. Come back in spring.",
-    "Zzz… merge conflict… zzz",
-    "I'm drooling on the space bar",
+    v("Clawd is asleep. Zzz…", "Clawd is asleep. Zzz… 😴"),
+    v("I'm dreaming of infinite tokens", "I'm dreaming of infinite tokens, lowkey heaven"),
+    v("Shh, I'm napping on your keyboard", "Shh, I'm napping on your keyboard 🤫"),
+    v("I'm dreaming of a sea without bugs", "I'm dreaming of a sea without bugs. Peak."),
+    v("Clawd is curled up in the status bar", "Clawd is curled up in the status bar, cozy fr"),
+    v("Do not wake me, I'm compiling a dream", "Do not wake me bro, I'm compiling a dream"),
+    v("I'm snoozing in the recycle bin", "I'm snoozing in the recycle bin 🗑"),
+    v("Clawd dreamed the tests passed", "Clawd dreamed the tests passed. Peak fiction 💀"),
+    v("I'm hibernating. Come back in spring.", "I'm hibernating. Come back in spring fr"),
+    v("Zzz… merge conflict… zzz", "Zzz… merge conflict… zzz 😭"),
+    v("I'm drooling on the space bar", "I'm drooling on the space bar, sorry not sorry"),
   ],
 };
 
@@ -78,332 +83,332 @@ const moodEmojis: Record<Mood, string[]> = {
 
 const projectLines: Record<Mood, (project: string) => string[]> = {
   busy: (project) => [
-    `I'm helping with ${project} (mostly cheering)`,
-    `I'm sniffing around ${project}`,
-    `Clawd is making ${project} better. Probably.`,
-    `I'm carrying ${project} on my tiny back`,
-    `I'm rearranging ${project} while nobody looks`,
-    `Clawd is giving ${project} a good scrub`,
-    `${project} and I are in the zone`,
+    v(`I'm helping with ${project} (mostly cheering)`, `I'm helping with ${project} (mostly cheering, ngl)`),
+    v(`I'm sniffing around ${project}`, `I'm sniffing around ${project} 👃`),
+    v(`Clawd is making ${project} better. Probably.`, `Clawd is making ${project} better. Probably. 🗿`),
+    v(`I'm carrying ${project} on my tiny back`, `I'm carrying ${project} on my tiny back fr`),
+    v(`I'm rearranging ${project} while nobody looks`, `I'm rearranging ${project} while nobody looks 🤫`),
+    v(`Clawd is giving ${project} a good scrub`, `Clawd is giving ${project} a good scrub 🧽`),
+    v(`${project} and I are in the zone`, `${project} and I are locked in, no cap`),
   ],
   content: (project) => [
-    `I'm guarding ${project} with tiny claws`,
-    `I hid a snack in ${project}`,
-    `I'm proud of ${project} today`,
-    `I'm taking a victory lap around ${project}`,
-    `Clawd approves of ${project}`,
-    `${project} looks good from down here`,
+    v(`I'm guarding ${project} with tiny claws`, `I'm guarding ${project} with tiny claws 💪`),
+    v(`I hid a snack in ${project}`, `I hid a snack in ${project}. Don't look 👀`),
+    v(`I'm proud of ${project} today`, `I'm proud of ${project} today fr 🥲`),
+    v(`I'm taking a victory lap around ${project}`, `I'm taking a victory lap around ${project}, tuff`),
+    v(`Clawd approves of ${project}`, `Clawd approves of ${project}. W.`),
+    v(`${project} looks good from down here`, `${project} looks good from down here, ngl`),
   ],
   hungry: (project) => [
-    `I want to get back to ${project}`,
-    `Clawd is looking for crumbs in ${project}`,
-    `${project} needs us. And I need a snack.`,
-    `I checked ${project} for leftovers. Nothing.`,
-    `Clawd would eat ${project} if it had sauce`,
-    `Remember ${project}? I do.`,
+    v(`I want to get back to ${project}`, `I want to get back to ${project} 😭`),
+    v(`Clawd is looking for crumbs in ${project}`, `Clawd is looking for crumbs in ${project} 🔍`),
+    v(`${project} needs us. And I need a snack.`, `${project} needs us. And I need a snack fr`),
+    v(`I checked ${project} for leftovers. Nothing.`, `I checked ${project} for leftovers. Nothing 💀`),
+    v(`Clawd would eat ${project} if it had sauce`, `Clawd would eat ${project} if it had sauce, no cap`),
+    v(`Remember ${project}? I do.`, `Remember ${project}? I do 🥲`),
   ],
   asleep: (project) => [
-    `Clawd is dreaming of ${project}`,
-    `I fell asleep on ${project}. Do not disturb.`,
-    `I'm snoring somewhere in ${project}`,
-    `I'm using ${project} as a pillow`,
-    `Clawd tucked ${project} in for the night`,
-    `${project} can wait until I wake up`,
+    v(`Clawd is dreaming of ${project}`, `Clawd is dreaming of ${project} 💭`),
+    v(`I fell asleep on ${project}. Do not disturb.`, `I fell asleep on ${project}. Do not disturb 🤫`),
+    v(`I'm snoring somewhere in ${project}`, `I'm snoring somewhere in ${project} lol`),
+    v(`I'm using ${project} as a pillow`, `I'm using ${project} as a pillow, it's comfy fr`),
+    v(`Clawd tucked ${project} in for the night`, `Clawd tucked ${project} in for the night 🥱`),
+    v(`${project} can wait until I wake up`, `${project} can wait until I wake up 🗿`),
   ],
 };
 
 const fileLines: [RegExp, string[]][] = [
-  [/\.md$/i, ["I'm a serious novelist now", "Clawd is working on chapter two", "I'm adding a heading to the heading", "Clawd demands a table of contents", "I'm bolding things for emphasis"]],
-  [/\.json$/i, ["I'm counting curly braces. Lost count. Again.", "One missing comma and I'm doomed", "No trailing commas, I promise", "Clawd misses having comments"]],
-  [/test/i, ["I'm hiding my eyes until the tests pass", "I'm testing the test that tests the tests", "Clawd asserts that snacks are true", "I'm mocking everything. Even you."]],
-  [/\.java$/i, ["Clawd ordered more coffee", "I'm building an AbstractSnackFactoryBean", "I wrote 40 lines to say hello", "Clawd has a getter for every claw"]],
-  [/\.tsx?$/i, ["I'm arguing with the types and losing", "I told the compiler it's any. It cried.", "Clawd is undefined and proud", "I cast it as unknown and walked away", "Clawd is narrowing the type very slowly"]],
-  [/\.jsx?$/i, ["I'm adding 1 and '1'. Fun!", "Clawd doesn't need types, Clawd has courage", "It worked, and nobody knows why", "I typed === with confidence"]],
-  [/\.py$/i, ["I'm nervously checking my indentation", "I'm wrestling a very small snake", "Clawd counted four spaces. Again.", "I imported antigravity for morale"]],
-  [/\.(cpp|c|h|hpp)$/i, ["I'm afraid of pointers, they point at me", "Clawd dereferenced a snack. Segfault.", "I forgot to free my snack", "Clawd is managing memory, badly"]],
-  [/\.(css|scss)$/i, ["I've been centering this div since Tuesday", "I made it 1px to the left. Better.", "I added !important. Don't tell anyone.", "Clawd thinks it needs more gradient"]],
-  [/\.html?$/i, ["I'm closing every tag I open. Mostly.", "Clawd is nesting divs like a tiny bird", "I'm wrapping that in one more div", "Clawd wants a marquee tag back"]],
-  [/\.rs$/i, ["The borrow checker took my snack", "I'm borrowing this claw, not moving it", "Clawd is fighting the lifetimes", "It compiled, so I must be right"]],
-  [/\.go$/i, ["if err != nil, I cry", "Clawd is handling the error. Again.", "I fixed it by running gofmt", "Clawd launched a goroutine to get snacks"]],
-  [/\.(sh|ps1|bat|cmd|vbs)$/i, ["I'm writing a spell for the terminal", "Clawd hopes nobody runs this as admin", "I'm quoting every variable, just in case", "Clawd read the script before running it. Mostly."]],
-  [/\.ya?ml$/i, ["One wrong space and it all falls down", "Clawd is counting spaces in the config", "Is that a string or a boolean? Who knows.", "I'm indenting with my whole body"]],
-  [/\.sql$/i, ["DROP TABLE snacks? Never.", "I forgot the WHERE. Kidding. Probably.", "I joined six tables for one snack", "Clawd is selecting star, sorry"]],
-  [/\.lock$|lock\.json$/i, ["Nobody reads lock files. Except me.", "I'm admiring 9000 lines of nothing", "Clawd is pretending to review this", "This file is longer than my life"]],
-  [/\.(png|jpe?g|gif|svg|ico)$/i, ["I'm posing for this picture", "Clawd is an art critic now", "I look great in this one", "Clawd would center that a bit more"]],
+  [/\.md$/i, [v("I'm a serious novelist now", "I'm a serious novelist now 🗿"), v("Clawd is working on chapter two", "Clawd is working on chapter two, plot twist incoming"), v("I'm adding a heading to the heading", "I'm adding a heading to the heading lol"), v("Clawd demands a table of contents", "Clawd demands a table of contents fr"), v("I'm bolding things for emphasis", "I'm bolding things for emphasis, trust")]],
+  [/\.json$/i, [v("I'm counting curly braces. Lost count. Again.", "I'm counting curly braces. Lost count. Again 💀"), v("One missing comma and I'm doomed", "One missing comma and I'm cooked"), v("No trailing commas, I promise", "No trailing commas, I promise fr"), v("Clawd misses having comments", "Clawd misses having comments 🥲")]],
+  [/test/i, [v("I'm hiding my eyes until the tests pass", "I'm hiding my eyes until the tests pass 🙈"), v("I'm testing the test that tests the tests", "I'm testing the test that tests the tests 💀"), v("Clawd asserts that snacks are true", "Clawd asserts that snacks are true, no cap"), v("I'm mocking everything. Even you.", "I'm mocking everything. Even you lol")]],
+  [/\.java$/i, [v("Clawd ordered more coffee", "Clawd ordered more coffee ☕"), v("I'm building an AbstractSnackFactoryBean", "I'm building an AbstractSnackFactoryBean 💀"), v("I wrote 40 lines to say hello", "I wrote 40 lines to say hello. Java moment."), v("Clawd has a getter for every claw", "Clawd has a getter for every claw fr")]],
+  [/\.tsx?$/i, [v("I'm arguing with the types and losing", "I'm arguing with the types and losing 😭"), v("I told the compiler it's any. It cried.", "I told the compiler it's any. It cried 💀"), v("Clawd is undefined and proud", "Clawd is undefined and proud 🗿"), v("I cast it as unknown and walked away", "I cast it as unknown and walked away lol"), v("Clawd is narrowing the type very slowly", "Clawd is narrowing the type very slowly, trust")]],
+  [/\.jsx?$/i, [v("I'm adding 1 and '1'. Fun!", "I'm adding 1 and '1'. Fun! 🤡"), v("Clawd doesn't need types, Clawd has courage", "Clawd doesn't need types, Clawd has aura"), v("It worked, and nobody knows why", "It worked, and nobody knows why 💀"), v("I typed === with confidence", "I typed === with confidence fr")]],
+  [/\.py$/i, [v("I'm nervously checking my indentation", "I'm nervously checking my indentation 😰"), v("I'm wrestling a very small snake", "I'm wrestling a very small snake 🐍"), v("Clawd counted four spaces. Again.", "Clawd counted four spaces. Again. 🗿"), v("I imported antigravity for morale", "I imported antigravity for morale, no cap")]],
+  [/\.(cpp|c|h|hpp)$/i, [v("I'm afraid of pointers, they point at me", "I'm afraid of pointers, they point at me 😭"), v("Clawd dereferenced a snack. Segfault.", "Clawd dereferenced a snack. Segfault 💀"), v("I forgot to free my snack", "I forgot to free my snack. Memory leak era."), v("Clawd is managing memory, badly", "Clawd is managing memory, badly lol")]],
+  [/\.(css|scss)$/i, [v("I've been centering this div since Tuesday", "I've been centering this div since Tuesday 😭"), v("I made it 1px to the left. Better.", "I made it 1px to the left. Peak."), v("I added !important. Don't tell anyone.", "I added !important. Don't tell anyone 🤫"), v("Clawd thinks it needs more gradient", "Clawd thinks it needs more gradient fr")]],
+  [/\.html?$/i, [v("I'm closing every tag I open. Mostly.", "I'm closing every tag I open. Mostly. 🗿"), v("Clawd is nesting divs like a tiny bird", "Clawd is nesting divs like a tiny bird 🐦"), v("I'm wrapping that in one more div", "I'm wrapping that in one more div lol"), v("Clawd wants a marquee tag back", "Clawd wants a marquee tag back fr")]],
+  [/\.rs$/i, [v("The borrow checker took my snack", "The borrow checker took my snack 😭"), v("I'm borrowing this claw, not moving it", "I'm borrowing this claw, not moving it, trust"), v("Clawd is fighting the lifetimes", "Clawd is fighting the lifetimes. Losing. 💀"), v("It compiled, so I must be right", "It compiled, so I must be right 🗿")]],
+  [/\.go$/i, [v("if err != nil, I cry", "if err != nil, I cry 😭"), v("Clawd is handling the error. Again.", "Clawd is handling the error. Again. 🗿"), v("I fixed it by running gofmt", "I fixed it by running gofmt, tuff"), v("Clawd launched a goroutine to get snacks", "Clawd launched a goroutine to get snacks lol")]],
+  [/\.(sh|ps1|bat|cmd|vbs)$/i, [v("I'm writing a spell for the terminal", "I'm writing a spell for the terminal 🪄"), v("Clawd hopes nobody runs this as admin", "Clawd hopes nobody runs this as admin 💀"), v("I'm quoting every variable, just in case", "I'm quoting every variable, just in case fr"), v("Clawd read the script before running it. Mostly.", "Clawd read the script before running it. Mostly. 🗿")]],
+  [/\.ya?ml$/i, [v("One wrong space and it all falls down", "One wrong space and it all falls down 💀"), v("Clawd is counting spaces in the config", "Clawd is counting spaces in the config, again"), v("Is that a string or a boolean? Who knows.", "Is that a string or a boolean? Who knows 🤷"), v("I'm indenting with my whole body", "I'm indenting with my whole body fr")]],
+  [/\.sql$/i, [v("DROP TABLE snacks? Never.", "DROP TABLE snacks? Never 😤"), v("I forgot the WHERE. Kidding. Probably.", "I forgot the WHERE. Kidding. Probably 💀"), v("I joined six tables for one snack", "I joined six tables for one snack lol"), v("Clawd is selecting star, sorry", "Clawd is selecting star, sorry not sorry")]],
+  [/\.lock$|lock\.json$/i, [v("Nobody reads lock files. Except me.", "Nobody reads lock files. Except me 🗿"), v("I'm admiring 9000 lines of nothing", "I'm admiring 9000 lines of nothing fr"), v("Clawd is pretending to review this", "Clawd is pretending to review this lol"), v("This file is longer than my life", "This file is longer than my life 💀")]],
+  [/\.(png|jpe?g|gif|svg|ico)$/i, [v("I'm posing for this picture", "I'm posing for this picture 📸"), v("Clawd is an art critic now", "Clawd is an art critic now, it's mid"), v("I look great in this one", "I look great in this one ngl"), v("Clawd would center that a bit more", "Clawd would center that a bit more fr")]],
 ];
 
 // What Clawd says to what's happening right now, a new action needs an entry
 const reactions: Record<string, string[]> = {
   "Running a command": [
-    "I pressed the big button. Oops?",
-    "I'm watching the terminal go brrr",
-    "I have my claws crossed for this command",
-    "I'm reading the output like tea leaves",
-    "Clawd is blowing on the terminal for luck",
-    "I asked the shell nicely",
-    "I hope that wasn't the wrong folder",
-    "Clawd is waiting for the exit code",
-    "I'm guarding the terminal from bugs",
-    "Beep boop, I speak fluent shell",
-    "I typed nothing and it still ran",
+    v("I pressed the big button. Oops?", "I pressed the big button. Oops? 💀"),
+    v("I'm watching the terminal go brrr", "I'm watching the terminal go brrr fr"),
+    v("I have my claws crossed for this command", "I have my claws crossed for this command 🤞"),
+    v("I'm reading the output like tea leaves", "I'm reading the output like tea leaves 🔮"),
+    v("Clawd is blowing on the terminal for luck", "Clawd is blowing on the terminal for luck lol"),
+    v("I asked the shell nicely", "I asked the shell nicely 🙏"),
+    v("I hope that wasn't the wrong folder", "I hope that wasn't the wrong folder 😭"),
+    v("Clawd is waiting for the exit code", "Clawd is waiting for the exit code, lowkey nervous"),
+    v("I'm guarding the terminal from bugs", "I'm guarding the terminal from bugs 💪"),
+    v("Beep boop, I speak fluent shell", "Beep boop, I speak fluent shell, no cap"),
+    v("I typed nothing and it still ran", "I typed nothing and it still ran 💀"),
   ],
   "Running the tests": [
-    "Green, please be green",
-    "Clawd has every claw crossed",
-    "I bribed the tests with snacks",
-    "I can't watch. I'm watching.",
-    "I'm rooting for every single test",
-    "I'm reading the dots like tea leaves",
-    "Clawd wrote a good luck note to each test",
-    "Please don't be flaky, please don't be flaky",
-    "It passed on my claw",
-    "I'm hugging the test runner",
+    v("Green, please be green", "Green, please be green 🙏"),
+    v("Clawd has every claw crossed", "Clawd has every claw crossed 🤞"),
+    v("I bribed the tests with snacks", "I bribed the tests with snacks lol"),
+    v("I can't watch. I'm watching.", "I can't watch. I'm watching. 😭"),
+    v("I'm rooting for every single test", "I'm rooting for every single test fr"),
+    v("I'm reading the dots like tea leaves", "I'm reading the dots like tea leaves 🔮"),
+    v("Clawd wrote a good luck note to each test", "Clawd wrote a good luck note to each test 🥲"),
+    v("Please don't be flaky, please don't be flaky", "Please don't be flaky, please don't be flaky 😭"),
+    v("It passed on my claw", "It passed on my claw 🗿"),
+    v("I'm hugging the test runner", "I'm hugging the test runner, no cap"),
   ],
   Building: [
-    "I'm stacking bricks very carefully",
-    "Clawd is wearing a tiny hard hat",
-    "I'm watching the progress bar like a movie",
-    "It compiles on my claw",
-    "I'm feeding the compiler. It's picky.",
-    "Clawd is sweeping up the sawdust",
-    "I'm hitting it with a tiny hammer",
-    "Almost done. That's what I always say.",
-    "I put the bundle on a diet",
-    "I'm supervising the bricks",
+    v("I'm stacking bricks very carefully", "I'm stacking bricks very carefully 🧱"),
+    v("Clawd is wearing a tiny hard hat", "Clawd is wearing a tiny hard hat 👷"),
+    v("I'm watching the progress bar like a movie", "I'm watching the progress bar like a movie 🍿"),
+    v("It compiles on my claw", "It compiles on my claw 🗿"),
+    v("I'm feeding the compiler. It's picky.", "I'm feeding the compiler. It's picky fr"),
+    v("Clawd is sweeping up the sawdust", "Clawd is sweeping up the sawdust lol"),
+    v("I'm hitting it with a tiny hammer", "I'm hitting it with a tiny hammer 🔨"),
+    v("Almost done. That's what I always say.", "Almost done. That's what I always say 💀"),
+    v("I put the bundle on a diet", "I put the bundle on a diet, tuff"),
+    v("I'm supervising the bricks", "I'm supervising the bricks 🗿"),
   ],
   Linting: [
-    "I got told off for a missing comma",
-    "Clawd is ironing the code",
-    "I'm picking lint out of my shell",
-    "I sorted the imports by smell",
-    "Clawd lost an argument with a semicolon",
-    "I'm combing the code's hair",
-    "The linter says I have opinions",
-    "I fixed the spaces. So many spaces.",
-    "I'm tidying up before guests arrive",
+    v("I got told off for a missing comma", "I got told off for a missing comma 😭"),
+    v("Clawd is ironing the code", "Clawd is ironing the code fr"),
+    v("I'm picking lint out of my shell", "I'm picking lint out of my shell lol"),
+    v("I sorted the imports by smell", "I sorted the imports by smell 👃"),
+    v("Clawd lost an argument with a semicolon", "Clawd lost an argument with a semicolon 💀"),
+    v("I'm combing the code's hair", "I'm combing the code's hair 💅"),
+    v("The linter says I have opinions", "The linter says I have opinions. Real."),
+    v("I fixed the spaces. So many spaces.", "I fixed the spaces. So many spaces 😭"),
+    v("I'm tidying up before guests arrive", "I'm tidying up before guests arrive, no cap"),
   ],
   "Installing packages": [
-    "node_modules just ate my house",
-    "Clawd is unpacking boxes",
-    "I'm carrying packages, one claw at a time",
-    "I hope nobody ordered another left-pad",
-    "Clawd signed for 847 packages",
-    "My hard drive just sighed",
-    "I'm reading every license. Not really.",
-    "One dependency brought all its friends",
-    "I'm stacking boxes in the hallway",
+    v("node_modules just ate my house", "node_modules just ate my house 💀"),
+    v("Clawd is unpacking boxes", "Clawd is unpacking boxes 📦"),
+    v("I'm carrying packages, one claw at a time", "I'm carrying packages, one claw at a time fr"),
+    v("I hope nobody ordered another left-pad", "I hope nobody ordered another left-pad lol"),
+    v("Clawd signed for 847 packages", "Clawd signed for 847 packages 😭"),
+    v("My hard drive just sighed", "My hard drive just sighed 🥲"),
+    v("I'm reading every license. Not really.", "I'm reading every license. Not really lol"),
+    v("One dependency brought all its friends", "One dependency brought all its friends 💀"),
+    v("I'm stacking boxes in the hallway", "I'm stacking boxes in the hallway 📦"),
   ],
   Committing: [
-    "I'm signing it with a tiny claw print",
-    "Clawd wrote a very serious commit message",
-    "It's official now. No take-backs.",
-    "I'm saving my progress before the boss fight",
-    "Clawd is writing history, literally",
-    "Dear diary, today we changed some code",
-    "I'm taking a snapshot. Say cheese!",
-    "That one's going in the scrapbook",
-    "I'm pressing the save button of destiny",
+    v("I'm signing it with a tiny claw print", "I'm signing it with a tiny claw print ✍"),
+    v("Clawd wrote a very serious commit message", "Clawd wrote a very serious commit message 🗿"),
+    v("It's official now. No take-backs.", "It's official now. No take-backs fr"),
+    v("I'm saving my progress before the boss fight", "I'm saving my progress before the boss fight ⚔"),
+    v("Clawd is writing history, literally", "Clawd is writing history, literally 📜"),
+    v("Dear diary, today we changed some code", "Dear diary, today we changed some code 🥲"),
+    v("I'm taking a snapshot. Say cheese!", "I'm taking a snapshot. Say cheese! 📸"),
+    v("That one's going in the scrapbook", "That one's going in the scrapbook fr"),
+    v("I'm pressing the save button of destiny", "I'm pressing the save button of destiny, no cap"),
   ],
   Pushing: [
-    "Off it goes! Bye, little commits",
-    "Clawd is waving at the remote",
-    "I'm pushing with both claws",
-    "Into the cloud with you",
-    "I hope the remote is in a good mood",
-    "Clawd is holding the door for the commits",
-    "Go on, little branch, see the world",
-    "I'm mailing our code to the internet",
-    "Heave! Ho! There it goes.",
+    v("Off it goes! Bye, little commits", "Off it goes! Bye, little commits 👋"),
+    v("Clawd is waving at the remote", "Clawd is waving at the remote lol"),
+    v("I'm pushing with both claws", "I'm pushing with both claws 💪"),
+    v("Into the cloud with you", "Into the cloud with you ☁"),
+    v("I hope the remote is in a good mood", "I hope the remote is in a good mood 🙏"),
+    v("Clawd is holding the door for the commits", "Clawd is holding the door for the commits, gentleman fr"),
+    v("Go on, little branch, see the world", "Go on, little branch, see the world 🥲"),
+    v("I'm mailing our code to the internet", "I'm mailing our code to the internet 📮"),
+    v("Heave! Ho! There it goes.", "Heave! Ho! There it goes 🚀"),
   ],
   "Syncing with git": [
-    "I'm hoping for no merge conflicts",
-    "Clawd is untangling the branches",
-    "I brought the latest snacks from the remote",
-    "Clawd is making everyone agree",
-    "I'm stitching the timelines back together",
-    "I'm catching up on the gossip",
-    "Please, no conflicts today",
-    "I fetched. Good boy, me.",
+    v("I'm hoping for no merge conflicts", "I'm hoping for no merge conflicts 🙏"),
+    v("Clawd is untangling the branches", "Clawd is untangling the branches fr"),
+    v("I brought the latest snacks from the remote", "I brought the latest snacks from the remote lol"),
+    v("Clawd is making everyone agree", "Clawd is making everyone agree 🤝"),
+    v("I'm stitching the timelines back together", "I'm stitching the timelines back together, multiverse moment"),
+    v("I'm catching up on the gossip", "I'm catching up on the gossip 👀"),
+    v("Please, no conflicts today", "Please, no conflicts today 😭"),
+    v("I fetched. Good boy, me.", "I fetched. Good boy, me 🐶"),
   ],
   "Checking git": [
-    "I'm reading the diary of this repo",
-    "I'm checking who wrote this. Oh. It was us.",
-    "Clawd is snooping through the history",
-    "I asked git what happened. It sighed.",
-    "I'm looking at what we changed. Yikes.",
-    "Clawd is counting the untracked files",
-    "I'm reading the log like a mystery novel",
-    "I'm comparing before and after photos",
-    "git says we're on a branch. I'm in a tree.",
+    v("I'm reading the diary of this repo", "I'm reading the diary of this repo 📖"),
+    v("I'm checking who wrote this. Oh. It was us.", "I'm checking who wrote this. Oh. It was us 💀"),
+    v("Clawd is snooping through the history", "Clawd is snooping through the history 👀"),
+    v("I asked git what happened. It sighed.", "I asked git what happened. It sighed 🥲"),
+    v("I'm looking at what we changed. Yikes.", "I'm looking at what we changed. Yikes 😭"),
+    v("Clawd is counting the untracked files", "Clawd is counting the untracked files fr"),
+    v("I'm reading the log like a mystery novel", "I'm reading the log like a mystery novel 🔍"),
+    v("I'm comparing before and after photos", "I'm comparing before and after photos lol"),
+    v("git says we're on a branch. I'm in a tree.", "git says we're on a branch. I'm in a tree 🌳"),
   ],
   "Talking to GitHub": [
-    "I'm waving at the octocat",
-    "Clawd is sending the octocat a letter",
-    "I'm checking if CI likes me yet",
-    "I'm reading the checks with one eye open",
-    "Clawd left a tiny comment",
-    "I'm tapping on GitHub's window",
-    "I hope that check goes green",
-    "Clawd is asking for a review, politely",
+    v("I'm waving at the octocat", "I'm waving at the octocat 👋"),
+    v("Clawd is sending the octocat a letter", "Clawd is sending the octocat a letter 💌"),
+    v("I'm checking if CI likes me yet", "I'm checking if CI likes me yet 🥺"),
+    v("I'm reading the checks with one eye open", "I'm reading the checks with one eye open 😭"),
+    v("Clawd left a tiny comment", "Clawd left a tiny comment, no cap"),
+    v("I'm tapping on GitHub's window", "I'm tapping on GitHub's window lol"),
+    v("I hope that check goes green", "I hope that check goes green 🙏"),
+    v("Clawd is asking for a review, politely", "Clawd is asking for a review, politely fr"),
   ],
   "Deleting files": [
-    "Snip snip, gone",
-    "I'm holding a tiny funeral",
-    "Clawd didn't see anything",
-    "Goodbye, little file. I barely knew you.",
-    "Clawd says it was time",
-    "Less code, fewer bugs. I'm a genius.",
-    "I'm emptying the snack wrappers",
-    "I swear that file was like this",
-    "Into the void, little bytes",
+    v("Snip snip, gone", "Snip snip, gone 💀"),
+    v("I'm holding a tiny funeral", "I'm holding a tiny funeral 🪦"),
+    v("Clawd didn't see anything", "Clawd didn't see anything 🤫"),
+    v("Goodbye, little file. I barely knew you.", "Goodbye, little file. I barely knew you 🥲"),
+    v("Clawd says it was time", "Clawd says it was time fr"),
+    v("Less code, fewer bugs. I'm a genius.", "Less code, fewer bugs. I'm a genius 🗿"),
+    v("I'm emptying the snack wrappers", "I'm emptying the snack wrappers lol"),
+    v("I swear that file was like this", "I swear that file was like this 😭"),
+    v("Into the void, little bytes", "Into the void, little bytes 🕳"),
   ],
   "Running containers": [
-    "I'm stacking containers like a tiny dock worker",
-    "Clawd is living in a box, by choice",
-    "I'm riding the whale",
-    "Clawd is packing a very small suitcase",
-    "It works in my container",
-    "I'm putting boxes inside boxes",
-    "I'm waving at the whale",
-    "Clawd is pulling images all day",
+    v("I'm stacking containers like a tiny dock worker", "I'm stacking containers like a tiny dock worker fr"),
+    v("Clawd is living in a box, by choice", "Clawd is living in a box, by choice 📦"),
+    v("I'm riding the whale", "I'm riding the whale 🐳"),
+    v("Clawd is packing a very small suitcase", "Clawd is packing a very small suitcase 🧳"),
+    v("It works in my container", "It works in my container 🗿"),
+    v("I'm putting boxes inside boxes", "I'm putting boxes inside boxes lol"),
+    v("I'm waving at the whale", "I'm waving at the whale 👋"),
+    v("Clawd is pulling images all day", "Clawd is pulling images all day, no cap"),
   ],
   "Searching the code": [
-    "I'm digging through the code like a beach",
-    "I lost my snack somewhere in the code",
-    "I'm sniffing for clues, detective hat on",
-    "Clawd found something. It was lint.",
-    "I know it's in here somewhere",
-    "I'm turning over every rock in this repo",
-    "Clawd checked under the couch too",
-    "I'm following a trail of semicolons",
-    "It's always in the last file",
-    "I'm squinting at the search results",
-    "I found it! No wait, that's a different one.",
+    v("I'm digging through the code like a beach", "I'm digging through the code like a beach 🏖"),
+    v("I lost my snack somewhere in the code", "I lost my snack somewhere in the code 😭"),
+    v("I'm sniffing for clues, detective hat on", "I'm sniffing for clues, detective hat on 🕵"),
+    v("Clawd found something. It was lint.", "Clawd found something. It was lint 💀"),
+    v("I know it's in here somewhere", "I know it's in here somewhere fr"),
+    v("I'm turning over every rock in this repo", "I'm turning over every rock in this repo 🪨"),
+    v("Clawd checked under the couch too", "Clawd checked under the couch too lol"),
+    v("I'm following a trail of semicolons", "I'm following a trail of semicolons 👣"),
+    v("It's always in the last file", "It's always in the last file 🗿"),
+    v("I'm squinting at the search results", "I'm squinting at the search results 🧐"),
+    v("I found it! No wait, that's a different one.", "I found it! No wait, that's a different one 😭"),
   ],
   "Browsing the web": [
-    "I'm surfing the web on a tiny board",
-    "I opened 40 tabs. Send help.",
-    "I only went in for one page",
-    "Clawd fell down a rabbit hole",
-    "I'm reading the comments. Bad idea.",
-    "I'm checking if this is still true",
-    "Clawd promises it's for work",
-    "I found the docs. They're from 2014.",
-    "I'm reading the fine print with a tiny lens",
-    "I declined all the cookies. Ate them first.",
+    v("I'm surfing the web on a tiny board", "I'm surfing the web on a tiny board 🏄"),
+    v("I opened 40 tabs. Send help.", "I opened 40 tabs. Send help 😭"),
+    v("I only went in for one page", "I only went in for one page, trust"),
+    v("Clawd fell down a rabbit hole", "Clawd fell down a rabbit hole 🐇"),
+    v("I'm reading the comments. Bad idea.", "I'm reading the comments. Bad idea 💀"),
+    v("I'm checking if this is still true", "I'm checking if this is still true fr"),
+    v("Clawd promises it's for work", "Clawd promises it's for work 🤞"),
+    v("I found the docs. They're from 2014.", "I found the docs. They're from 2014 💀"),
+    v("I'm reading the fine print with a tiny lens", "I'm reading the fine print with a tiny lens 🔍"),
+    v("I declined all the cookies. Ate them first.", "I declined all the cookies. Ate them first 🍪"),
   ],
   "Running a subagent": [
-    "I called a friend for help",
-    "Clawd is bossing around a tiny Clawd",
-    "I hired an intern. It's also me.",
-    "I'm supervising from a small chair",
-    "I delegated. Very senior of me.",
-    "Clawd cloned itself. It's fine.",
-    "My tiny coworker is doing great",
-    "I'm taking credit for this later",
-    "I sent a smaller me into the code",
-    "I'm waiting for the report, feet up",
+    v("I called a friend for help", "I called a friend for help 📞"),
+    v("Clawd is bossing around a tiny Clawd", "Clawd is bossing around a tiny Clawd lol"),
+    v("I hired an intern. It's also me.", "I hired an intern. It's also me 💀"),
+    v("I'm supervising from a small chair", "I'm supervising from a small chair 🪑"),
+    v("I delegated. Very senior of me.", "I delegated. Very senior of me 🗿"),
+    v("Clawd cloned itself. It's fine.", "Clawd cloned itself. It's fine 🙂"),
+    v("My tiny coworker is doing great", "My tiny coworker is doing great fr"),
+    v("I'm taking credit for this later", "I'm taking credit for this later, no cap"),
+    v("I sent a smaller me into the code", "I sent a smaller me into the code 🫡"),
+    v("I'm waiting for the report, feet up", "I'm waiting for the report, feet up 😎"),
   ],
   Thinking: [
-    "I'm thinking very, very hard",
-    "Smoke is coming out of my ears",
-    "Hold on, I almost had it",
-    "Clawd is staring into the middle distance",
-    "I'm loading a big thought",
-    "My one brain cell is on overtime",
-    "Clawd is carrying the one",
-    "I'm thinking about thinking",
-    "Wait. No. Wait. Yes.",
-    "I'm consulting my inner crab",
-    "I had an idea, it's loading",
-    "Clawd can hear the gears from here",
+    v("I'm thinking very, very hard", "I'm thinking very, very hard 🤔"),
+    v("Smoke is coming out of my ears", "Smoke is coming out of my ears 💀"),
+    v("Hold on, I almost had it", "Hold on, I almost had it 😭"),
+    v("Clawd is staring into the middle distance", "Clawd is staring into the middle distance 🗿"),
+    v("I'm loading a big thought", "I'm loading a big thought ⏳"),
+    v("My one brain cell is on overtime", "My one brain cell is on overtime fr"),
+    v("Clawd is carrying the one", "Clawd is carrying the one lol"),
+    v("I'm thinking about thinking", "I'm thinking about thinking 🤯"),
+    v("Wait. No. Wait. Yes.", "Wait. No. Wait. Yes. 💡"),
+    v("I'm consulting my inner crab", "I'm consulting my inner crab, no cap"),
+    v("I had an idea, it's loading", "I had an idea, it's loading fr"),
+    v("Clawd can hear the gears from here", "Clawd can hear the gears from here ⚙"),
   ],
   Working: [
-    "I'm doing something. Don't ask what.",
-    "Clawd is very busy and important",
-    "My claws are full",
-    "I'm pulling levers, some of them real",
-    "Clawd is on it, whatever it is",
-    "I'm being extremely productive, trust me",
-    "I'm doing the thing with the stuff",
-    "I'm busy. Very official.",
-    "Clawd looks busy, and that's half the job",
+    v("I'm doing something. Don't ask what.", "I'm doing something. Don't ask what 🤫"),
+    v("Clawd is very busy and important", "Clawd is very busy and important 🗿"),
+    v("My claws are full", "My claws are full fr"),
+    v("I'm pulling levers, some of them real", "I'm pulling levers, some of them real lol"),
+    v("Clawd is on it, whatever it is", "Clawd is on it, whatever it is 🫡"),
+    v("I'm being extremely productive, trust me", "I'm being extremely productive, trust me 😤"),
+    v("I'm doing the thing with the stuff", "I'm doing the thing with the stuff, no cap"),
+    v("I'm busy. Very official.", "I'm busy. Very official. 💼"),
+    v("Clawd looks busy, and that's half the job", "Clawd looks busy, and that's half the job 💀"),
   ],
   "Asking you something": [
-    "I have a question! Claw raised.",
-    "Clawd is waiting for your answer, patiently",
-    "Your turn! I'm all ears. I have no ears.",
-    "I can't decide, you pick",
-    "I need a grown-up",
-    "Clawd is holding up a tiny sign",
-    "I'm tapping my claws, no pressure",
-    "Pick one. I'll pretend I agree.",
-    "I'm waiting right here. Staring.",
+    v("I have a question! Claw raised.", "I have a question! Claw raised 🙋"),
+    v("Clawd is waiting for your answer, patiently", "Clawd is waiting for your answer, patiently 🥺"),
+    v("Your turn! I'm all ears. I have no ears.", "Your turn! I'm all ears. I have no ears 💀"),
+    v("I can't decide, you pick", "I can't decide, you pick 😭"),
+    v("I need a grown-up", "I need a grown-up fr"),
+    v("Clawd is holding up a tiny sign", "Clawd is holding up a tiny sign 🪧"),
+    v("I'm tapping my claws, no pressure", "I'm tapping my claws, no pressure 👀"),
+    v("Pick one. I'll pretend I agree.", "Pick one. I'll pretend I agree lol"),
+    v("I'm waiting right here. Staring.", "I'm waiting right here. Staring. 🗿"),
   ],
   Planning: [
-    "I'm drawing a plan on a napkin",
-    "Clawd made a big map with an X on it",
-    "I have a plan. It has snacks in it.",
-    "Step one: don't panic",
-    "Clawd drew arrows. So many arrows.",
-    "I'm making a list and checking it twice",
-    "This plan has a backup plan",
-    "I'm moving tiny figures around a map",
-    "Measure twice, snip once",
+    v("I'm drawing a plan on a napkin", "I'm drawing a plan on a napkin ✏"),
+    v("Clawd made a big map with an X on it", "Clawd made a big map with an X on it 🗺"),
+    v("I have a plan. It has snacks in it.", "I have a plan. It has snacks in it fr"),
+    v("Step one: don't panic", "Step one: don't panic 😭"),
+    v("Clawd drew arrows. So many arrows.", "Clawd drew arrows. So many arrows 💀"),
+    v("I'm making a list and checking it twice", "I'm making a list and checking it twice 📝"),
+    v("This plan has a backup plan", "This plan has a backup plan, big brain"),
+    v("I'm moving tiny figures around a map", "I'm moving tiny figures around a map, general mode"),
+    v("Measure twice, snip once", "Measure twice, snip once ✂"),
   ],
   "Using a skill": [
-    "I'm showing off my new trick",
-    "Clawd read the manual for once",
-    "I learned this one yesterday",
-    "Clawd has been practicing this",
-    "Watch this, I'm a professional",
-    "I'm following the recipe exactly",
-    "I have a certificate for this. Somewhere.",
+    v("I'm showing off my new trick", "I'm showing off my new trick 😎"),
+    v("Clawd read the manual for once", "Clawd read the manual for once 💀"),
+    v("I learned this one yesterday", "I learned this one yesterday, no cap"),
+    v("Clawd has been practicing this", "Clawd has been practicing this fr"),
+    v("Watch this, I'm a professional", "Watch this, I'm a professional 🗿"),
+    v("I'm following the recipe exactly", "I'm following the recipe exactly 🍳"),
+    v("I have a certificate for this. Somewhere.", "I have a certificate for this. Somewhere 😭"),
   ],
   "Working on a page": [
-    "I'm making something pretty",
-    "Clawd is hanging it on the fridge",
-    "I'm choosing a font for way too long",
-    "I'm picking colors, this takes hours",
-    "Clawd moved the button one more time",
-    "I'm adding a tiny bit of sparkle",
-    "It looks great on my very small screen",
+    v("I'm making something pretty", "I'm making something pretty 💅"),
+    v("Clawd is hanging it on the fridge", "Clawd is hanging it on the fridge 🥲"),
+    v("I'm choosing a font for way too long", "I'm choosing a font for way too long 😭"),
+    v("I'm picking colors, this takes hours", "I'm picking colors, this takes hours fr"),
+    v("Clawd moved the button one more time", "Clawd moved the button one more time lol"),
+    v("I'm adding a tiny bit of sparkle", "I'm adding a tiny bit of sparkle, slay"),
+    v("It looks great on my very small screen", "It looks great on my very small screen, trust"),
   ],
   "Looking for a tool": [
-    "I'm rummaging through the toolbox",
-    "Clawd lost the tiny hammer",
-    "I know I put that wrench somewhere",
-    "Clawd is checking every drawer",
-    "It's always in the last drawer",
-    "I found a tool. Wrong one.",
-    "I'm reading the labels on the toolbox",
+    v("I'm rummaging through the toolbox", "I'm rummaging through the toolbox 🧰"),
+    v("Clawd lost the tiny hammer", "Clawd lost the tiny hammer 😭"),
+    v("I know I put that wrench somewhere", "I know I put that wrench somewhere fr"),
+    v("Clawd is checking every drawer", "Clawd is checking every drawer 🔍"),
+    v("It's always in the last drawer", "It's always in the last drawer 🗿"),
+    v("I found a tool. Wrong one.", "I found a tool. Wrong one 💀"),
+    v("I'm reading the labels on the toolbox", "I'm reading the labels on the toolbox lol"),
   ],
   "Using a connector": [
-    "I'm making a phone call",
-    "Clawd is plugging in another cable",
-    "I know a guy. He has an API.",
-    "Clawd is asking another app nicely",
-    "I'm passing notes between apps",
-    "I have a friend on the outside",
-    "Hold please, I'm on the other line",
+    v("I'm making a phone call", "I'm making a phone call 📞"),
+    v("Clawd is plugging in another cable", "Clawd is plugging in another cable 🔌"),
+    v("I know a guy. He has an API.", "I know a guy. He has an API 😎"),
+    v("Clawd is asking another app nicely", "Clawd is asking another app nicely 🙏"),
+    v("I'm passing notes between apps", "I'm passing notes between apps 📝"),
+    v("I have a friend on the outside", "I have a friend on the outside fr"),
+    v("Hold please, I'm on the other line", "Hold please, I'm on the other line ☎"),
   ],
   "Setting a timer": [
-    "I set a tiny alarm",
-    "Clawd is watching the clock",
-    "Wake me when it's done",
-    "I'm counting to a very big number",
-    "Clawd will be back. Probably.",
-    "I'm watching the pot, it won't boil",
-    "I'll just wait here, it's fine",
+    v("I set a tiny alarm", "I set a tiny alarm ⏰"),
+    v("Clawd is watching the clock", "Clawd is watching the clock 👀"),
+    v("Wake me when it's done", "Wake me when it's done 😴"),
+    v("I'm counting to a very big number", "I'm counting to a very big number fr"),
+    v("Clawd will be back. Probably.", "Clawd will be back. Probably. 🗿"),
+    v("I'm watching the pot, it won't boil", "I'm watching the pot, it won't boil 😭"),
+    v("I'll just wait here, it's fine", "I'll just wait here, it's fine 🙂"),
   ],
   "Managing sessions": [
-    "I'm tidying the sidebar",
-    "Clawd is herding sessions",
-    "I'm passing a note to another me",
-    "Clawd is sorting the chats by vibe",
-    "I'm putting the other Clawds to work",
-    "I'm organizing my many selves",
-    "I labeled everything. You're welcome.",
+    v("I'm tidying the sidebar", "I'm tidying the sidebar 🧹"),
+    v("Clawd is herding sessions", "Clawd is herding sessions fr"),
+    v("I'm passing a note to another me", "I'm passing a note to another me 📝"),
+    v("Clawd is sorting the chats by vibe", "Clawd is sorting the chats by vibe, no cap"),
+    v("I'm putting the other Clawds to work", "I'm putting the other Clawds to work 😤"),
+    v("I'm organizing my many selves", "I'm organizing my many selves, multiverse moment"),
+    v("I labeled everything. You're welcome.", "I labeled everything. You're welcome 🗿"),
   ],
 };
 
@@ -412,31 +417,31 @@ function actionLines(action: string) {
   const fileTypeLines = fileLines.filter(([type]) => file && type.test(file)).flatMap(([, lines]) => lines);
   if (action.startsWith("Editing")) {
     return [
-      `I'm holding the pen for ${file}`,
-      `I'm proofreading ${file} very seriously`,
-      `Clawd drew a little heart in ${file}`,
-      `I'm fixing ${file}. Or breaking it. We'll see.`,
-      `I left a tiny claw mark on ${file}`,
-      `Clawd is rewriting ${file} from memory`,
-      `I'm whispering sweet nothings to ${file}`,
-      `${file} looks better already. Doesn't it?`,
-      `I'm moving things around in ${file} with one claw`,
-      `I hope ${file} isn't load-bearing`,
+      v(`I'm holding the pen for ${file}`, `I'm holding the pen for ${file} ✍`),
+      v(`I'm proofreading ${file} very seriously`, `I'm proofreading ${file} very seriously 🧐`),
+      v(`Clawd drew a little heart in ${file}`, `Clawd drew a little heart in ${file} 🫶`),
+      v(`I'm fixing ${file}. Or breaking it. We'll see.`, `I'm fixing ${file}. Or breaking it. We'll see 💀`),
+      v(`I left a tiny claw mark on ${file}`, `I left a tiny claw mark on ${file} lol`),
+      v(`Clawd is rewriting ${file} from memory`, `Clawd is rewriting ${file} from memory fr`),
+      v(`I'm whispering sweet nothings to ${file}`, `I'm whispering sweet nothings to ${file} 🥰`),
+      v(`${file} looks better already. Doesn't it?`, `${file} looks better already. Doesn't it? 🥺`),
+      v(`I'm moving things around in ${file} with one claw`, `I'm moving things around in ${file} with one claw, trust`),
+      v(`I hope ${file} isn't load-bearing`, `I hope ${file} isn't load-bearing 😭`),
       ...fileTypeLines,
     ];
   }
   if (action.startsWith("Reading")) {
     return [
-      `I'm reading ${file} upside down`,
-      `I took notes on ${file}. They're all drawings.`,
-      `Clawd is sniffing ${file}`,
-      `I'm reading ${file} out loud to myself`,
-      `Who wrote ${file}? I have questions.`,
-      `Clawd read ${file} and needs a moment`,
-      `I'm highlighting all of ${file}`,
-      `${file} has a surprise ending`,
-      `I'm skimming ${file}. Don't tell anyone.`,
-      `I found a typo in ${file}, I think`,
+      v(`I'm reading ${file} upside down`, `I'm reading ${file} upside down 🙃`),
+      v(`I took notes on ${file}. They're all drawings.`, `I took notes on ${file}. They're all drawings lol`),
+      v(`Clawd is sniffing ${file}`, `Clawd is sniffing ${file} 👃`),
+      v(`I'm reading ${file} out loud to myself`, `I'm reading ${file} out loud to myself fr`),
+      v(`Who wrote ${file}? I have questions.`, `Who wrote ${file}? I have questions 🤨`),
+      v(`Clawd read ${file} and needs a moment`, `Clawd read ${file} and needs a moment 😭`),
+      v(`I'm highlighting all of ${file}`, `I'm highlighting all of ${file}, no cap`),
+      v(`${file} has a surprise ending`, `${file} has a surprise ending 👀`),
+      v(`I'm skimming ${file}. Don't tell anyone.`, `I'm skimming ${file}. Don't tell anyone 🤫`),
+      v(`I found a typo in ${file}, I think`, `I found a typo in ${file}, I think 🧐`),
       ...fileTypeLines,
     ];
   }
@@ -445,52 +450,52 @@ function actionLines(action: string) {
 
 function failureLines(stats: SessionStats) {
   const lines = [
-    "That didn't work. I saw nothing.",
-    "Oops. I blame the semicolon.",
-    "Clawd is pretending that didn't happen",
-    "Ouch, red text. I'm offering a hug.",
-    "I'm sure that was supposed to happen", "Clawd will just try that again", "I meant to do that", "It worked on my claw", "Have you tried asking nicely?", "Red text builds character", "Clawd is reading the error very slowly",
+    v("That didn't work. I saw nothing.", "That didn't work. I saw nothing 🙈"),
+    v("Oops. I blame the semicolon.", "Oops. I blame the semicolon 💀"),
+    v("Clawd is pretending that didn't happen", "Clawd is pretending that didn't happen 🗿"),
+    v("Ouch, red text. I'm offering a hug.", "Ouch, red text. I'm offering a hug 🫂"),
+    v("I'm sure that was supposed to happen", "I'm sure that was supposed to happen fr"), v("Clawd will just try that again", "Clawd will just try that again lol"), v("I meant to do that", "I meant to do that, trust"), v("It worked on my claw", "It worked on my claw 😭"), v("Have you tried asking nicely?", "Have you tried asking nicely? 🙏"), v("Red text builds character", "Red text builds character, no cap"), v("Clawd is reading the error very slowly", "Clawd is reading the error very slowly 🧐"),
   ];
   switch (stats.failedAction) {
     case "Running the tests":
-      lines.push("Red! I said green!", "A test failed. I'm looking at the floor.", "Clawd is blaming the test, not the code", "I'm rewriting the test. Kidding.", "That test had it coming");
+      lines.push(v("Red! I said green!", "Red! I said green! 😭"), v("A test failed. I'm looking at the floor.", "A test failed. I'm looking at the floor 🥲"), v("Clawd is blaming the test, not the code", "Clawd is blaming the test, not the code lol"), v("I'm rewriting the test. Kidding.", "I'm rewriting the test. Kidding 💀"), v("That test had it coming", "That test had it coming fr"));
       break;
     case "Building":
-      lines.push("The bricks fell over", "The compiler spat out my snack", "Clawd is reading a very long error", "The build fell down the stairs");
+      lines.push(v("The bricks fell over", "The bricks fell over 💀"), v("The compiler spat out my snack", "The compiler spat out my snack 😭"), v("Clawd is reading a very long error", "Clawd is reading a very long error 📜"), v("The build fell down the stairs", "The build fell down the stairs lol"));
       break;
     case "Committing":
-      lines.push("The commit said no", "The hook bit me", "Clawd was told to try again");
+      lines.push(v("The commit said no", "The commit said no 😭"), v("The hook bit me", "The hook bit me 🪝"), v("Clawd was told to try again", "Clawd was told to try again fr"));
       break;
     case "Pushing":
-      lines.push("The remote doesn't want our commits", "Clawd got pushed back", "Rejected! How rude.");
+      lines.push(v("The remote doesn't want our commits", "The remote doesn't want our commits 💀"), v("Clawd got pushed back", "Clawd got pushed back lol"), v("Rejected! How rude.", "Rejected! How rude 😤"));
       break;
     case "Installing packages":
-      lines.push("The package got lost in the mail", "Clawd is on hold with the registry");
+      lines.push(v("The package got lost in the mail", "The package got lost in the mail 📦"), v("Clawd is on hold with the registry", "Clawd is on hold with the registry ☎"));
       break;
   }
   if (stats.failures >= 3) {
-    lines.push(`That's ${stats.failures} fails in a row. I brought tissues.`, "Clawd suggests turning it off and on again", "I'm starting to take this personally", "Clawd has seen this error before. Today.");
+    lines.push(v(`That's ${stats.failures} fails in a row. I brought tissues.`, `That's ${stats.failures} fails in a row. I brought tissues 😭`), v("Clawd suggests turning it off and on again", "Clawd suggests turning it off and on again 🔌"), v("I'm starting to take this personally", "I'm starting to take this personally fr"), v("Clawd has seen this error before. Today.", "Clawd has seen this error before. Today. 💀"));
   }
   return lines;
 }
 
 const interruptedLines = [
-  "You stopped me! I was doing so well.",
-  "Clawd will just sit here then",
-  "I stopped. Mid-snip.",
-  "Okay, okay, claws off the keyboard",
-  "Fine, I'll put the pen down",
-  "Clawd was almost done. Almost!",
-  "I'm standing very still now",
-  "Was it something I said?",
-  "Okay, your way then",
+  v("You stopped me! I was doing so well.", "You stopped me! I was doing so well 😭"),
+  v("Clawd will just sit here then", "Clawd will just sit here then 🗿"),
+  v("I stopped. Mid-snip.", "I stopped. Mid-snip. 💀"),
+  v("Okay, okay, claws off the keyboard", "Okay, okay, claws off the keyboard 🙌"),
+  v("Fine, I'll put the pen down", "Fine, I'll put the pen down lol"),
+  v("Clawd was almost done. Almost!", "Clawd was almost done. Almost! 🥲"),
+  v("I'm standing very still now", "I'm standing very still now 🧍"),
+  v("Was it something I said?", "Was it something I said? 🥺"),
+  v("Okay, your way then", "Okay, your way then fr"),
 ];
 
 const streakLines: Record<string, (count: number) => string[]> = {
-  edit: (count) => [`That's ${count} edits in a row. My claws are smoking.`, "Clawd hasn't stopped writing for a while", "I'm on an editing spree, stand back"],
-  read: (count) => [`I've read ${count} files in a row. No spoilers.`, "Clawd is doing a lot of homework", "I'm reading everything, including the fine print"],
-  command: (count) => [`${count} commands in a row. Big button day.`, "Clawd has moved into the terminal", "My button finger is getting tired"],
-  search: (count) => [`${count} searches in a row. Where did it go?`, "Clawd is still looking. It's fine.", "It has to be in here somewhere"],
+  edit: (count) => [v(`That's ${count} edits in a row. My claws are smoking.`, `That's ${count} edits in a row. My claws are smoking 🔥`), v("Clawd hasn't stopped writing for a while", "Clawd hasn't stopped writing for a while fr"), v("I'm on an editing spree, stand back", "I'm on an editing spree, stand back 😤")],
+  read: (count) => [v(`I've read ${count} files in a row. No spoilers.`, `I've read ${count} files in a row. No spoilers 🤫`), v("Clawd is doing a lot of homework", "Clawd is doing a lot of homework 📚"), v("I'm reading everything, including the fine print", "I'm reading everything, including the fine print fr")],
+  command: (count) => [v(`${count} commands in a row. Big button day.`, `${count} commands in a row. Big button day 💀`), v("Clawd has moved into the terminal", "Clawd has moved into the terminal lol"), v("My button finger is getting tired", "My button finger is getting tired 😭")],
+  search: (count) => [v(`${count} searches in a row. Where did it go?`, `${count} searches in a row. Where did it go? 😭`), v("Clawd is still looking. It's fine.", "Clawd is still looking. It's fine. 🙂"), v("It has to be in here somewhere", "It has to be in here somewhere fr")],
 };
 
 function timeLines(now: Date) {
@@ -498,80 +503,80 @@ function timeLines(now: Date) {
   const day = now.getDay();
   const lines: string[] = [];
   if (hour < 5) {
-    lines.push("Clawd says it's past bedtime", "I yawned so hard I fell over", "Nothing good happens at this hour. Keep going.", "The bugs come out at night", "Clawd can see the moon from the taskbar");
+    lines.push(v("Clawd says it's past bedtime", "Clawd says it's past bedtime 💀"), v("I yawned so hard I fell over", "I yawned so hard I fell over lol"), v("Nothing good happens at this hour. Keep going.", "Nothing good happens at this hour. Keep going 🗿"), v("The bugs come out at night", "The bugs come out at night 🦇"), v("Clawd can see the moon from the taskbar", "Clawd can see the moon from the taskbar 🌙"));
   } else if (hour < 9) {
-    lines.push("I'm up early and already suspicious", "I want breakfast. Bytes, ideally.", "Clawd hasn't had coffee yet, careful", "Who starts this early? We do.");
+    lines.push(v("I'm up early and already suspicious", "I'm up early and already suspicious 🤨"), v("I want breakfast. Bytes, ideally.", "I want breakfast. Bytes, ideally 🥐"), v("Clawd hasn't had coffee yet, careful", "Clawd hasn't had coffee yet, careful fr"), v("Who starts this early? We do.", "Who starts this early? We do 😤"));
   } else if (hour < 12) {
-    lines.push("I'm at my best right now, enjoy it", "I had a second coffee. I'm vibrating.", "Clawd has a good feeling about this morning");
+    lines.push(v("I'm at my best right now, enjoy it", "I'm at my best right now, enjoy it 😎"), v("I had a second coffee. I'm vibrating.", "I had a second coffee. I'm vibrating ☕"), v("Clawd has a good feeling about this morning", "Clawd has a good feeling about this morning, no cap"));
   } else if (hour < 14) {
-    lines.push("I want lunch. It's always lunch.", "Clawd is eating at the desk again", "I'm dropping crumbs in your keyboard");
+    lines.push(v("I want lunch. It's always lunch.", "I want lunch. It's always lunch 🍝"), v("Clawd is eating at the desk again", "Clawd is eating at the desk again lol"), v("I'm dropping crumbs in your keyboard", "I'm dropping crumbs in your keyboard 🤫"));
   } else if (hour < 17) {
-    lines.push("I have the afternoon sleepies", "Clawd could really go for a nap", "The afternoon is very long today");
+    lines.push(v("I have the afternoon sleepies", "I have the afternoon sleepies 🥱"), v("Clawd could really go for a nap", "Clawd could really go for a nap fr"), v("The afternoon is very long today", "The afternoon is very long today 😭"));
   } else if (hour < 20) {
-    lines.push("I smell dinner. Is that yours? It's mine now.", "Clawd thinks it's almost time to log off. Almost.", "One more thing and then we stop. Sure.");
+    lines.push(v("I smell dinner. Is that yours? It's mine now.", "I smell dinner. Is that yours? It's mine now 😋"), v("Clawd thinks it's almost time to log off. Almost.", "Clawd thinks it's almost time to log off. Almost. 🗿"), v("One more thing and then we stop. Sure.", "One more thing and then we stop. Sure lol"));
   } else {
-    lines.push("I put on my tiny night shift hat", "I'm burning the midnight oil", "Clawd likes it when it's quiet like this");
+    lines.push(v("I put on my tiny night shift hat", "I put on my tiny night shift hat 🌙"), v("I'm burning the midnight oil", "I'm burning the midnight oil fr"), v("Clawd likes it when it's quiet like this", "Clawd likes it when it's quiet like this 🥲"));
   }
   if (day === 0 || day === 6) {
-    lines.push("Clawd works weekends too", "I asked for a day off. Denied by me.", "No meetings today. I love weekends.");
+    lines.push(v("Clawd works weekends too", "Clawd works weekends too 💀"), v("I asked for a day off. Denied by me.", "I asked for a day off. Denied by me 🗿"), v("No meetings today. I love weekends.", "No meetings today. I love weekends fr"));
   } else if (day === 1) {
-    lines.push("I have a case of the Mondays", "Clawd is pretending it's still Sunday");
+    lines.push(v("I have a case of the Mondays", "I have a case of the Mondays 😭"), v("Clawd is pretending it's still Sunday", "Clawd is pretending it's still Sunday 🥲"));
   } else if (day === 5) {
-    lines.push("I'm already wearing my weekend socks", "No deploys on Friday, I'm watching", "Clawd is mentally at the beach");
+    lines.push(v("I'm already wearing my weekend socks", "I'm already wearing my weekend socks 🧦"), v("No deploys on Friday, I'm watching", "No deploys on Friday, I'm watching 👀"), v("Clawd is mentally at the beach", "Clawd is mentally at the beach 🏖"));
   }
   const date = `${now.getMonth() + 1}-${now.getDate()}`;
   if (date === "12-24" || date === "12-25" || date === "12-26") {
-    lines.push("I hung a tiny stocking on the terminal", "Clawd is hoping for a bigger context window", "I left cookies out for the compiler");
+    lines.push(v("I hung a tiny stocking on the terminal", "I hung a tiny stocking on the terminal 🎄"), v("Clawd is hoping for a bigger context window", "Clawd is hoping for a bigger context window 🙏"), v("I left cookies out for the compiler", "I left cookies out for the compiler 🍪"));
   } else if (date === "10-31") {
-    lines.push("I'm dressed as a bug. Boo!", "Clawd is trick-or-treating for tokens");
+    lines.push(v("I'm dressed as a bug. Boo!", "I'm dressed as a bug. Boo! 👻"), v("Clawd is trick-or-treating for tokens", "Clawd is trick-or-treating for tokens 🎃"));
   } else if (date === "1-1") {
-    lines.push("New year, same bugs", "My resolution: fewer bugs. Eating them counts.");
+    lines.push(v("New year, same bugs", "New year, same bugs 🗿"), v("My resolution: fewer bugs. Eating them counts.", "My resolution: fewer bugs. Eating them counts fr"));
   } else if (date === "4-1") {
-    lines.push("I deleted everything. April fools! Probably.", "Clawd replaced your semicolons. Just kidding.");
+    lines.push(v("I deleted everything. April fools! Probably.", "I deleted everything. April fools! Probably 💀"), v("Clawd replaced your semicolons. Just kidding.", "Clawd replaced your semicolons. Just kidding lol"));
   }
   return lines;
 }
 
 function sessionLines(minutes: number) {
   if (minutes < 5) {
-    return ["I just woke up, ready to cause problems", "I'm stretching my little claws", "Clawd brought a fresh notebook", "Let's see what we break today"];
+    return [v("I just woke up, ready to cause problems", "I just woke up, ready to cause problems 😈"), v("I'm stretching my little claws", "I'm stretching my little claws 🙆"), v("Clawd brought a fresh notebook", "Clawd brought a fresh notebook 📓"), v("Let's see what we break today", "Let's see what we break today fr")];
   }
   if (minutes >= 240) {
-    return ["Go touch grass, I'll wait", "I have seen things in this session", "Clawd has grown a tiny beard", "This session has its own weather now", "I can't remember life before this session"];
+    return [v("Go touch grass, I'll wait", "Go touch grass, I'll wait 🌱"), v("I have seen things in this session", "I have seen things in this session 💀"), v("Clawd has grown a tiny beard", "Clawd has grown a tiny beard 🧔"), v("This session has its own weather now", "This session has its own weather now ⛈"), v("I can't remember life before this session", "I can't remember life before this session 😭")];
   }
   if (minutes >= 120) {
-    return ["You should drink some water", "I'm impressed. And a little worried.", "Clawd suggests standing up for a second", "My claws need a stretch. Yours too."];
+    return [v("You should drink some water", "You should drink some water fr 💧"), v("I'm impressed. And a little worried.", "I'm impressed. And a little worried 😭"), v("Clawd suggests standing up for a second", "Clawd suggests standing up for a second 🧍"), v("My claws need a stretch. Yours too.", "My claws need a stretch. Yours too fr")];
   }
-  return minutes >= 60 ? ["I demand a snack break", "Time flies when you're snipping", "An hour already? Clawd didn't notice."] : [];
+  return minutes >= 60 ? [v("I demand a snack break", "I demand a snack break 😤"), v("Time flies when you're snipping", "Time flies when you're snipping ✂"), v("An hour already? Clawd didn't notice.", "An hour already? Clawd didn't notice lol")] : [];
 }
 
 const waitingLines: Record<Exclude<Mood, "busy">, string[]> = {
   content: [
-    "I'm chasing my own shadow. Winning.",
-    "I'm tidying your tabs. You're welcome.",
-    "Your move, I'm ready",
-    "Clawd is reviewing the work. Looks great.",
-    "Did you see what we did? Did you?",
-    "I'm admiring what we built",
-    "Clawd saved you a seat",
-    "Waiting is my second favorite thing",
+    v("I'm chasing my own shadow. Winning.", "I'm chasing my own shadow. Winning 🏆"),
+    v("I'm tidying your tabs. You're welcome.", "I'm tidying your tabs. You're welcome 🗿"),
+    v("Your move, I'm ready", "Your move, I'm ready 😤"),
+    v("Clawd is reviewing the work. Looks great.", "Clawd is reviewing the work. Looks great fr"),
+    v("Did you see what we did? Did you?", "Did you see what we did? Did you? 👀"),
+    v("I'm admiring what we built", "I'm admiring what we built, tuff"),
+    v("Clawd saved you a seat", "Clawd saved you a seat 🪑"),
+    v("Waiting is my second favorite thing", "Waiting is my second favorite thing lol"),
   ],
   hungry: [
-    "I ate a stray semicolon. Crunchy.",
-    "Clawd ate your last TODO. Problem solved.",
-    "I'm chewing on an old bracket",
-    "I've started eating the comments",
-    "I found a crumb in the sidebar. Mine.",
-    "Clawd is gnawing on the status bar",
-    "I'm nibbling on your old commits",
+    v("I ate a stray semicolon. Crunchy.", "I ate a stray semicolon. Crunchy 💀"),
+    v("Clawd ate your last TODO. Problem solved.", "Clawd ate your last TODO. Problem solved 🗿"),
+    v("I'm chewing on an old bracket", "I'm chewing on an old bracket fr"),
+    v("I've started eating the comments", "I've started eating the comments 😭"),
+    v("I found a crumb in the sidebar. Mine.", "I found a crumb in the sidebar. Mine 😤"),
+    v("Clawd is gnawing on the status bar", "Clawd is gnawing on the status bar lol"),
+    v("I'm nibbling on your old commits", "I'm nibbling on your old commits 🥲"),
   ],
   asleep: [
-    "Clawd is snoring in binary",
-    "I'm counting sheep in hex",
-    "I'm sleepwalking through your repo",
-    "Zzz… no, I wasn't asleep",
-    "Clawd is dreaming in monospace",
-    "I'm breathing in tabs and out in spaces",
+    v("Clawd is snoring in binary", "Clawd is snoring in binary 💤"),
+    v("I'm counting sheep in hex", "I'm counting sheep in hex 🐑"),
+    v("I'm sleepwalking through your repo", "I'm sleepwalking through your repo 🧟"),
+    v("Zzz… no, I wasn't asleep", "Zzz… no, I wasn't asleep 😳"),
+    v("Clawd is dreaming in monospace", "Clawd is dreaming in monospace fr"),
+    v("I'm breathing in tabs and out in spaces", "I'm breathing in tabs and out in spaces 😴"),
     "I fell asleep mid-sn",
   ],
 };
@@ -580,104 +585,104 @@ const waitingLines: Record<Exclude<Mood, "busy">, string[]> = {
 export function statsLines(stats: SessionStats, others: number) {
   const lines: string[] = [];
   if (stats.edits > 1) {
-    lines.push(`Clawd counted ${stats.edits} edits so far`);
+    lines.push(v(`Clawd counted ${stats.edits} edits so far`, `Clawd counted ${stats.edits} edits so far, no cap`));
   }
   if (stats.commands > 1) {
-    lines.push(`I counted ${stats.commands} commands so far`);
+    lines.push(v(`I counted ${stats.commands} commands so far`, `I counted ${stats.commands} commands so far 🧮`));
   }
   if (stats.prompts > 1) {
-    lines.push(`I've been fed ${stats.prompts} prompts`);
+    lines.push(v(`I've been fed ${stats.prompts} prompts`, `I've been fed ${stats.prompts} prompts 😋`));
   }
   if (stats.reads > 3) {
-    lines.push(`I read ${stats.reads} files and understood 3`);
+    lines.push(v(`I read ${stats.reads} files and understood 3`, `I read ${stats.reads} files and understood 3 💀`));
   }
   if (stats.searches > 1) {
-    lines.push(`I sniffed around ${stats.searches} times`);
+    lines.push(v(`I sniffed around ${stats.searches} times`, `I sniffed around ${stats.searches} times 👃`));
   }
   if (stats.commits > 0) {
-    lines.push(stats.commits === 1 ? "I watched a commit happen. Beautiful." : `I watched ${stats.commits} commits. Beautiful.`);
+    lines.push(stats.commits === 1 ? v("I watched a commit happen. Beautiful.", "I watched a commit happen. Beautiful 🥲") : v(`I watched ${stats.commits} commits. Beautiful.`, `I watched ${stats.commits} commits. Beautiful 🥲`));
   }
   if (stats.compactions > 0) {
-    lines.push("I forgot most of this chat. Still cute, though.", "Clawd's memory got folded up to fit", "What were we doing again?");
+    lines.push(v("I forgot most of this chat. Still cute, though.", "I forgot most of this chat. Still cute, though 🥲"), v("Clawd's memory got folded up to fit", "Clawd's memory got folded up to fit 💀"), v("What were we doing again?", "What were we doing again? 😭"));
   }
   const model = modelName(stats.model);
   if (model) {
-    lines.push(`Clawd runs on ${model} today`, `${model} is my big brain`);
+    lines.push(v(`Clawd runs on ${model} today`, `Clawd runs on ${model} today fr`), v(`${model} is my big brain`, `${model} is my big brain 🧠`));
   }
   if (stats.model?.includes("opus")) {
-    lines.push("I'm writing a whole opus", "Clawd brought the big brain today");
+    lines.push(v("I'm writing a whole opus", "I'm writing a whole opus 🎼"), v("Clawd brought the big brain today", "Clawd brought the big brain today, no cap"));
   } else if (stats.model?.includes("sonnet")) {
-    lines.push("I'm rhyming in 14 lines", "Clawd is reading sonnets to the code");
+    lines.push(v("I'm rhyming in 14 lines", "I'm rhyming in 14 lines 🪶"), v("Clawd is reading sonnets to the code", "Clawd is reading sonnets to the code lol"));
   } else if (stats.model?.includes("haiku")) {
-    lines.push("I only speak in three short lines", "Clawd keeps it short today");
+    lines.push(v("I only speak in three short lines", "I only speak in three short lines 🍃"), v("Clawd keeps it short today", "Clawd keeps it short today fr"));
   }
   if (stats.version) {
-    lines.push(`I'm wearing version ${stats.version}`);
+    lines.push(v(`I'm wearing version ${stats.version}`, `I'm wearing version ${stats.version} 💅`));
   }
   if (stats.branch) {
-    lines.push(`I'm climbing the ${stats.branch} branch`);
+    lines.push(v(`I'm climbing the ${stats.branch} branch`, `I'm climbing the ${stats.branch} branch 🌳`));
     if (stats.branch === "main" || stats.branch === "master") {
-      lines.push(`I'm nervous, you're on ${stats.branch}!`, "Push carefully, I'm watching", "Clawd would use a branch. Just saying.");
+      lines.push(v(`I'm nervous, you're on ${stats.branch}!`, `I'm nervous, you're on ${stats.branch}! 😭`), v("Push carefully, I'm watching", "Push carefully, I'm watching 👀"), v("Clawd would use a branch. Just saying.", "Clawd would use a branch. Just saying 🗿"));
     } else if (/fix|bug/i.test(stats.branch)) {
-      lines.push("I smell a bug on this branch. Yum.", "Clawd came here to squash things");
+      lines.push(v("I smell a bug on this branch. Yum.", "I smell a bug on this branch. Yum 😋"), v("Clawd came here to squash things", "Clawd came here to squash things fr"));
     } else if (/feat/i.test(stats.branch)) {
-      lines.push("I'm excited about the new feature", "Clawd wants to be the first to try it");
+      lines.push(v("I'm excited about the new feature", "I'm excited about the new feature 🤩"), v("Clawd wants to be the first to try it", "Clawd wants to be the first to try it fr"));
     }
   }
   if (stats.edits >= 100) {
-    lines.push("My tiny claws hurt from all the typing", "Clawd needs a claw massage");
+    lines.push(v("My tiny claws hurt from all the typing", "My tiny claws hurt from all the typing 😭"), v("Clawd needs a claw massage", "Clawd needs a claw massage fr"));
   } else if (stats.edits >= 50) {
-    lines.push("I'm drowning in diffs", "So many changes, I can't keep up");
+    lines.push(v("I'm drowning in diffs", "I'm drowning in diffs 💀"), v("So many changes, I can't keep up", "So many changes, I can't keep up 😭"));
   } else if (stats.edits >= 10) {
-    lines.push("I'm getting the hang of this editing thing", "We're really changing things now");
+    lines.push(v("I'm getting the hang of this editing thing", "I'm getting the hang of this editing thing, tuff"), v("We're really changing things now", "We're really changing things now fr"));
   } else if (stats.edits === 0) {
-    lines.push("I haven't changed a thing. Yet.", "Clawd is still warming up");
+    lines.push(v("I haven't changed a thing. Yet.", "I haven't changed a thing. Yet. 🗿"), v("Clawd is still warming up", "Clawd is still warming up 🔥"));
   }
   if (stats.commands >= 100) {
-    lines.push("I live in the terminal now", "Clawd gets mail at the terminal now");
+    lines.push(v("I live in the terminal now", "I live in the terminal now 💀"), v("Clawd gets mail at the terminal now", "Clawd gets mail at the terminal now lol"));
   } else if (stats.commands >= 20) {
-    lines.push("I'm pressing a lot of big buttons", "The big button and I are friends now");
+    lines.push(v("I'm pressing a lot of big buttons", "I'm pressing a lot of big buttons fr"), v("The big button and I are friends now", "The big button and I are friends now 🤝"));
   }
   if (stats.reads > stats.edits * 2 && stats.reads >= 10) {
-    lines.push("I read way more than I write. Bookworm.", "Clawd is studying for the big edit");
+    lines.push(v("I read way more than I write. Bookworm.", "I read way more than I write. Bookworm 🤓"), v("Clawd is studying for the big edit", "Clawd is studying for the big edit 📚"));
   }
   if (stats.prompts >= 50) {
-    lines.push("I'm stuffed, no more prompts. Okay, one more.", "Clawd has lost count of your prompts");
+    lines.push(v("I'm stuffed, no more prompts. Okay, one more.", "I'm stuffed, no more prompts. Okay, one more 😋"), v("Clawd has lost count of your prompts", "Clawd has lost count of your prompts 💀"));
   } else if (stats.prompts >= 10) {
-    lines.push("I like how often you visit", "We're really talking today", "I think we're friends now");
+    lines.push(v("I like how often you visit", "I like how often you visit 🥰"), v("We're really talking today", "We're really talking today fr"), v("I think we're friends now", "I think we're friends now 🥲"));
   } else if (stats.prompts <= 1) {
-    lines.push("I just met you. Hi!", "Clawd likes you already");
+    lines.push(v("I just met you. Hi!", "I just met you. Hi! 👋"), v("Clawd likes you already", "Clawd likes you already fr"));
   }
   const thousands = Math.round(stats.contextTokens / 1000);
   if (thousands > 0) {
-    lines.push(`My tummy holds ${thousands}k tokens`);
+    lines.push(v(`My tummy holds ${thousands}k tokens`, `My tummy holds ${thousands}k tokens 😋`));
   }
   if (thousands >= 400) {
-    lines.push("I can't remember anything anymore. Who are you?", "Clawd's head is about to pop");
+    lines.push(v("I can't remember anything anymore. Who are you?", "I can't remember anything anymore. Who are you? 😭"), v("Clawd's head is about to pop", "Clawd's head is about to pop 💀"));
   } else if (thousands >= 200) {
-    lines.push("I'm so full I can barely waddle", "Clawd shouldn't have had that last token", "I need a nap after all this context");
+    lines.push(v("I'm so full I can barely waddle", "I'm so full I can barely waddle 🥴"), v("Clawd shouldn't have had that last token", "Clawd shouldn't have had that last token fr"), v("I need a nap after all this context", "I need a nap after all this context 😴"));
   } else if (thousands >= 100) {
-    lines.push("I need to loosen my belt", "Clawd is getting a little round");
+    lines.push(v("I need to loosen my belt", "I need to loosen my belt lol"), v("Clawd is getting a little round", "Clawd is getting a little round 🥲"));
   } else if (thousands > 0 && thousands < 20) {
-    lines.push("My tummy is nice and empty", "Plenty of room in here for more");
+    lines.push(v("My tummy is nice and empty", "My tummy is nice and empty 🥺"), v("Plenty of room in here for more", "Plenty of room in here for more fr"));
   }
   const step = currentStep(stats);
   if (step) {
-    lines.push(`I'm on step ${step.number} of ${step.total}`);
+    lines.push(v(`I'm on step ${step.number} of ${step.total}`, `I'm on step ${step.number} of ${step.total} 📋`));
     if (step.number === step.total) {
-      lines.push("I can see the finish line!", "One more step and I'm done", "Clawd is warming up the victory dance");
+      lines.push(v("I can see the finish line!", "I can see the finish line! 🏁"), v("One more step and I'm done", "One more step and I'm done fr"), v("Clawd is warming up the victory dance", "Clawd is warming up the victory dance 💃"));
     } else if (step.number === 1) {
-      lines.push(`I just started, ${step.total - 1} more steps to go`);
+      lines.push(v(`I just started, ${step.total - 1} more steps to go`, `I just started, ${step.total - 1} more steps to go 😤`));
     } else {
-      lines.push(`I ticked off ${step.number - 1} of ${step.total} boxes`);
+      lines.push(v(`I ticked off ${step.number - 1} of ${step.total} boxes`, `I ticked off ${step.number - 1} of ${step.total} boxes ✅`));
     }
   }
   if (others === 0) {
-    lines.push("I have you all to myself", "Just you and me, partner");
+    lines.push(v("I have you all to myself", "I have you all to myself 🥰"), v("Just you and me, partner", "Just you and me, partner 🤠"));
   } else if (others >= 3) {
-    lines.push(`I have to share you with ${others} other sessions`, "I'm jealous of the other sessions", "Clawd sees you've got other crabs");
+    lines.push(v(`I have to share you with ${others} other sessions`, `I have to share you with ${others} other sessions 😭`), v("I'm jealous of the other sessions", "I'm jealous of the other sessions fr"), v("Clawd sees you've got other crabs", "Clawd sees you've got other crabs 🤨"));
   } else {
-    lines.push(`I'm waving at ${others} other session${others === 1 ? "" : "s"}`);
+    lines.push(v(`I'm waving at ${others} other session${others === 1 ? "" : "s"}`, `I'm waving at ${others} other session${others === 1 ? "" : "s"} 👋`));
   }
   return lines;
 }
@@ -701,7 +706,7 @@ export function momentLines(mood: Mood, action?: string, stats?: SessionStats) {
 export function situationLines(mood: Mood, minutes: number, now: Date, folder?: string) {
   const lines = mood === "asleep" ? [] : [...timeLines(now), ...sessionLines(minutes)];
   if (folder) {
-    lines.push(`I drew a map of ${folder}. It's mostly snacks.`, `I filed a bug against ${folder}. The bug is cute.`, `I think ${folder} looks tasty`);
+    lines.push(v(`I drew a map of ${folder}. It's mostly snacks.`, `I drew a map of ${folder}. It's mostly snacks 🗺`), v(`I filed a bug against ${folder}. The bug is cute.`, `I filed a bug against ${folder}. The bug is cute 🐛`), v(`I think ${folder} looks tasty`, `I think ${folder} looks tasty 😋`));
   }
   return lines;
 }
@@ -728,38 +733,38 @@ function pick(pool: string[]) {
 
 const pettedLines: Record<Mood, string[]> = {
   busy: [
-    "Someone petted me mid-snip!",
-    "I got a pet at work. Best job ever.",
-    "Clawd felt that! Back to work, happily.",
-    "A stranger petted me and I typed a heart",
-    "A pet! Hold on, I'm saving this file.",
-    "Clawd is blushing at the terminal",
-    "Someone's distracting me. Don't stop.",
+    v("Someone petted me mid-snip!", "Someone petted me mid-snip! 😳"),
+    v("I got a pet at work. Best job ever.", "I got a pet at work. Best job ever fr"),
+    v("Clawd felt that! Back to work, happily.", "Clawd felt that! Back to work, happily 🥰"),
+    v("A stranger petted me and I typed a heart", "A stranger petted me and I typed a heart 🫶"),
+    v("A pet! Hold on, I'm saving this file.", "A pet! Hold on, I'm saving this file 😭"),
+    v("Clawd is blushing at the terminal", "Clawd is blushing at the terminal 🙈"),
+    v("Someone's distracting me. Don't stop.", "Someone's distracting me. Don't stop lol"),
   ],
   content: [
-    "Someone petted me! Do it again!",
-    "I'm wiggling all my claws, I got a pet!",
-    "Clawd got a pet and is telling everyone",
-    "Who was that? I liked that.",
-    "That's the good spot, right there",
-    "Clawd is purring. Crabs can purr now.",
-    "I felt that in all my legs",
+    v("Someone petted me! Do it again!", "Someone petted me! Do it again! 🥺"),
+    v("I'm wiggling all my claws, I got a pet!", "I'm wiggling all my claws, I got a pet! 🥳"),
+    v("Clawd got a pet and is telling everyone", "Clawd got a pet and is telling everyone fr"),
+    v("Who was that? I liked that.", "Who was that? I liked that 👀"),
+    v("That's the good spot, right there", "That's the good spot, right there 🥰"),
+    v("Clawd is purring. Crabs can purr now.", "Clawd is purring. Crabs can purr now, no cap"),
+    v("I felt that in all my legs", "I felt that in all my legs 😭"),
   ],
   hungry: [
-    "A pet! Almost as good as a prompt.",
-    "Someone petted me. Was there a snack too?",
-    "Clawd felt a pet. Clawd is still hungry.",
-    "Pets are nice, but do they come with snacks?",
-    "Clawd will accept this as a down payment",
-    "I nibbled the hand that petted me. Gently.",
+    v("A pet! Almost as good as a prompt.", "A pet! Almost as good as a prompt 🥺"),
+    v("Someone petted me. Was there a snack too?", "Someone petted me. Was there a snack too? 👀"),
+    v("Clawd felt a pet. Clawd is still hungry.", "Clawd felt a pet. Clawd is still hungry 😭"),
+    v("Pets are nice, but do they come with snacks?", "Pets are nice, but do they come with snacks? 🤨"),
+    v("Clawd will accept this as a down payment", "Clawd will accept this as a down payment fr"),
+    v("I nibbled the hand that petted me. Gently.", "I nibbled the hand that petted me. Gently 🗿"),
   ],
   asleep: [
-    "Huh? Someone petted me awake!",
-    "I felt a pet in my dream. Do it again.",
-    "Clawd woke up for a pet. Worth it.",
-    "Clawd purred while asleep",
-    "Mmm. Five more pets.",
-    "Someone tucked me in. I think.",
+    v("Huh? Someone petted me awake!", "Huh? Someone petted me awake! 😳"),
+    v("I felt a pet in my dream. Do it again.", "I felt a pet in my dream. Do it again 🥺"),
+    v("Clawd woke up for a pet. Worth it.", "Clawd woke up for a pet. Worth it fr"),
+    v("Clawd purred while asleep", "Clawd purred while asleep 💤"),
+    v("Mmm. Five more pets.", "Mmm. Five more pets 😴"),
+    v("Someone tucked me in. I think.", "Someone tucked me in. I think 🥲"),
   ],
 };
 
@@ -774,8 +779,8 @@ export function petCountLines(pets: number) {
     return [];
   }
   return pets === 1
-    ? ["I've been petted once. I remember it fondly.", "Clawd has 1 pet so far. More, please."]
-    : [`I've been petted ${pets} times`, `Clawd has ${pets} pets so far. More, please.`];
+    ? [v("I've been petted once. I remember it fondly.", "I've been petted once. I remember it fondly 🥲"), v("Clawd has 1 pet so far. More, please.", "Clawd has 1 pet so far. More, please 🥺")]
+    : [v(`I've been petted ${pets} times`, `I've been petted ${pets} times 🥰`), v(`Clawd has ${pets} pets so far. More, please.`, `Clawd has ${pets} pets so far. More, please 🥺`)];
 }
 
 // Something random for the card: half the lines react to the moment, a quarter to the situation
@@ -814,98 +819,98 @@ export interface Wish {
 
 const moodWishes: Record<Mood, Wish[]> = {
   busy: [
-    { type: 0, line: "I think this is a video game 🎮" },
-    { type: 2, line: "I'm listening to the fans spin up 🎧" },
-    { type: 3, line: "I'm watching Claude work, with popcorn 🍿" },
-    { type: 0, line: "I'm speedrunning this session 🏁" },
-    { type: 2, line: "I'm listening to the keyboard ASMR 🎧" },
-    { type: 3, line: "Clawd is watching the diff like a thriller 🎬" },
+    { type: 0, line: v("I think this is a video game 🎮", "I think this is a video game fr 🎮") },
+    { type: 2, line: v("I'm listening to the fans spin up 🎧", "I'm listening to the fans spin up, jet engine mode 🎧") },
+    { type: 3, line: v("I'm watching Claude work, with popcorn 🍿", "I'm watching Claude work, with popcorn, no cap 🍿") },
+    { type: 0, line: v("I'm speedrunning this session 🏁", "I'm speedrunning this session, any% 🏁") },
+    { type: 2, line: v("I'm listening to the keyboard ASMR 🎧", "I'm listening to the keyboard ASMR, lowkey fire 🎧") },
+    { type: 3, line: v("Clawd is watching the diff like a thriller 🎬", "Clawd is watching the diff like a thriller fr 🎬") },
   ],
   content: [
-    { type: 0, line: "I want to play. Tag, you're it! 🎮" },
-    { type: 2, line: "I put on some lofi beats to wait to 🎶" },
-    { type: 3, line: "I'm watching the cursor blink 👀" },
-    { type: 0, line: "I'm playing fetch with myself 🎾" },
-    { type: 2, line: "I'm listening to the ocean in a shell 🐚" },
-    { type: 3, line: "I'm watching clouds in my wallpaper ☁" },
+    { type: 0, line: v("I want to play. Tag, you're it! 🎮", "I want to play. Tag, you're it! lol 🎮") },
+    { type: 2, line: v("I put on some lofi beats to wait to 🎶", "I put on some lofi beats to wait to, vibes 🎶") },
+    { type: 3, line: v("I'm watching the cursor blink 👀", "I'm watching the cursor blink, riveting stuff 👀") },
+    { type: 0, line: v("I'm playing fetch with myself 🎾", "I'm playing fetch with myself. Winning 🎾") },
+    { type: 2, line: v("I'm listening to the ocean in a shell 🐚", "I'm listening to the ocean in a shell, peak 🐚") },
+    { type: 3, line: v("I'm watching clouds in my wallpaper ☁", "I'm watching clouds in my wallpaper fr ☁") },
   ],
   hungry: [
-    { type: 0, line: "I'm playing with my food 🍕" },
-    { type: 2, line: "I'm listening to my tummy rumble 🎵" },
-    { type: 3, line: "Clawd is watching the fridge, just in case 👀" },
-    { type: 0, line: "Clawd is playing snack roulette 🎰" },
-    { type: 2, line: "I'm listening for a new prompt 👂" },
-    { type: 3, line: "I'm watching a cooking show 🍳" },
+    { type: 0, line: v("I'm playing with my food 🍕", "I'm playing with my food, no regrets 🍕") },
+    { type: 2, line: v("I'm listening to my tummy rumble 🎵", "I'm listening to my tummy rumble, it's a banger 🎵") },
+    { type: 3, line: v("Clawd is watching the fridge, just in case 👀", "Clawd is watching the fridge, just in case fr 👀") },
+    { type: 0, line: v("Clawd is playing snack roulette 🎰", "Clawd is playing snack roulette, all in 🎰") },
+    { type: 2, line: v("I'm listening for a new prompt 👂", "I'm listening for a new prompt, any second now 👂") },
+    { type: 3, line: v("I'm watching a cooking show 🍳", "I'm watching a cooking show, torture fr 🍳") },
   ],
   asleep: [
-    { type: 0, line: "I'm playing in my dreams 💤" },
-    { type: 2, line: "I fell asleep to the sound of rain 🌙" },
-    { type: 3, line: "Clawd is watching its dreams 😴" },
-    { type: 0, line: "I'm sleepwalking through a dungeon 🗡" },
-    { type: 2, line: "Clawd is listening to whale songs 🐋" },
-    { type: 3, line: "I'm watching the inside of my eyelids 🌙" },
+    { type: 0, line: v("I'm playing in my dreams 💤", "I'm playing in my dreams, main character 💤") },
+    { type: 2, line: v("I fell asleep to the sound of rain 🌙", "I fell asleep to the sound of rain, peak 🌙") },
+    { type: 3, line: v("Clawd is watching its dreams 😴", "Clawd is watching its dreams in 4K 😴") },
+    { type: 0, line: v("I'm sleepwalking through a dungeon 🗡", "I'm sleepwalking through a dungeon, no armor 🗡") },
+    { type: 2, line: v("Clawd is listening to whale songs 🐋", "Clawd is listening to whale songs, real ones 🐋") },
+    { type: 3, line: v("I'm watching the inside of my eyelids 🌙", "I'm watching the inside of my eyelids. Cinema. 🌙") },
   ],
 };
 
 const actionWishes: [RegExp, Wish[]][] = [
   [/^Editing/, [
-    { type: 0, line: "I'm playing with the code like it's clay 🎨" },
-    { type: 2, line: "I'm listening to the keys go clack 🎹" },
+    { type: 0, line: v("I'm playing with the code like it's clay 🎨", "I'm playing with the code like it's clay fr 🎨") },
+    { type: 2, line: v("I'm listening to the keys go clack 🎹", "I'm listening to the keys go clack, ASMR 🎹") },
   ]],
   [/^Reading/, [
-    { type: 2, line: "I'm being read a bedtime story 📖" },
-    { type: 3, line: "I'm watching the words go by 👀" },
+    { type: 2, line: v("I'm being read a bedtime story 📖", "I'm being read a bedtime story, lowkey 📖") },
+    { type: 3, line: v("I'm watching the words go by 👀", "I'm watching the words go by fr 👀") },
   ]],
   [/^Running a command/, [
-    { type: 3, line: "I'm watching the terminal go brrr 🍿" },
-    { type: 0, line: "I'm playing whack-a-command 🔨" },
+    { type: 3, line: v("I'm watching the terminal go brrr 🍿", "I'm watching the terminal go brrr, no cap 🍿") },
+    { type: 0, line: v("I'm playing whack-a-command 🔨", "I'm playing whack-a-command lol 🔨") },
   ]],
   [/^Running the tests/, [
-    { type: 3, line: "I'm watching the tests like a penalty shootout ⚽" },
-    { type: 0, line: "I'm playing red light, green light 🚦" },
+    { type: 3, line: v("I'm watching the tests like a penalty shootout ⚽", "I'm watching the tests like a penalty shootout, tense fr ⚽") },
+    { type: 0, line: v("I'm playing red light, green light 🚦", "I'm playing red light, green light lol 🚦") },
   ]],
   [/^Building/, [
-    { type: 0, line: "I'm playing with building blocks 🧱" },
-    { type: 3, line: "I'm watching paint dry, but it's a build 🎨" },
+    { type: 0, line: v("I'm playing with building blocks 🧱", "I'm playing with building blocks, tuff 🧱") },
+    { type: 3, line: v("I'm watching paint dry, but it's a build 🎨", "I'm watching paint dry, but it's a build fr 🎨") },
   ]],
   [/^(Committing|Pushing)/, [
-    { type: 3, line: "Clawd is watching the commits sail away 🚢" },
-    { type: 2, line: "I'm listening for the CI bell 🔔" },
+    { type: 3, line: v("Clawd is watching the commits sail away 🚢", "Clawd is watching the commits sail away, bye 🚢") },
+    { type: 2, line: v("I'm listening for the CI bell 🔔", "I'm listening for the CI bell, any second 🔔") },
   ]],
-  [/^(Checking|Syncing with) git/, [{ type: 3, line: "I'm watching the repo's home videos 📼" }]],
-  [/^Installing/, [{ type: 3, line: "I'm watching the delivery van 🚚" }]],
+  [/^(Checking|Syncing with) git/, [{ type: 3, line: v("I'm watching the repo's home videos 📼", "I'm watching the repo's home videos, cringe 📼") }]],
+  [/^Installing/, [{ type: 3, line: v("I'm watching the delivery van 🚚", "I'm watching the delivery van, it's taking forever 🚚") }]],
   [/^Searching/, [
-    { type: 0, line: "I'm playing hide and seek with the code 🙈" },
-    { type: 3, line: "I'm watching for clues 🔍" },
+    { type: 0, line: v("I'm playing hide and seek with the code 🙈", "I'm playing hide and seek with the code, losing 🙈") },
+    { type: 3, line: v("I'm watching for clues 🔍", "I'm watching for clues, detective mode 🔍") },
   ]],
   [/^Browsing/, [
-    { type: 3, line: "I'm watching cat videos. It's research. 🐈" },
-    { type: 2, line: "I'm listening to a podcast about the docs 🎧" },
+    { type: 3, line: v("I'm watching cat videos. It's research. 🐈", "I'm watching cat videos. It's research, trust 🐈") },
+    { type: 2, line: v("I'm listening to a podcast about the docs 🎧", "I'm listening to a podcast about the docs, riveting 🎧") },
   ]],
   [/^Running a subagent/, [
-    { type: 3, line: "Clawd is watching a tiny Clawd do the work 👀" },
-    { type: 0, line: "I'm playing boss 👑" },
+    { type: 3, line: v("Clawd is watching a tiny Clawd do the work 👀", "Clawd is watching a tiny Clawd do the work lol 👀") },
+    { type: 0, line: v("I'm playing boss 👑", "I'm playing boss, CEO mode 👑") },
   ]],
   [/^Thinking/, [
-    { type: 2, line: "I'm listening to Claude think 🎧" },
-    { type: 3, line: "I'm watching the gears turn 🧠" },
+    { type: 2, line: v("I'm listening to Claude think 🎧", "I'm listening to Claude think, deep stuff 🎧") },
+    { type: 3, line: v("I'm watching the gears turn 🧠", "I'm watching the gears turn fr 🧠") },
   ]],
-  [/^Planning/, [{ type: 0, line: "I'm playing chess, four moves ahead 🧩" }]],
-  [/^Asking/, [{ type: 2, line: "I'm listening for your answer 👂" }]],
+  [/^Planning/, [{ type: 0, line: v("I'm playing chess, four moves ahead 🧩", "I'm playing chess, four moves ahead, big brain 🧩") }]],
+  [/^Asking/, [{ type: 2, line: v("I'm listening for your answer 👂", "I'm listening for your answer, no pressure 👂") }]],
   [/^Linting/, [
-    { type: 0, line: "I'm playing spot the difference 🔍" },
-    { type: 3, line: "I'm watching the linter judge me 👀" },
+    { type: 0, line: v("I'm playing spot the difference 🔍", "I'm playing spot the difference fr 🔍") },
+    { type: 3, line: v("I'm watching the linter judge me 👀", "I'm watching the linter judge me, rude 👀") },
   ]],
-  [/^Deleting/, [{ type: 3, line: "Clawd is watching files say goodbye 👋" }]],
-  [/^Talking to GitHub/, [{ type: 3, line: "I'm watching the checks turn green 🟢" }]],
-  [/^Running containers/, [{ type: 0, line: "I'm playing with shipping containers 🚢" }]],
-  [/^Working/, [{ type: 2, line: "I'm listening to work noises 🎧" }]],
-  [/^Using a skill/, [{ type: 0, line: "I'm playing a very hard level 🎮" }]],
-  [/^Working on a page/, [{ type: 0, line: "I'm playing dress-up with the page 🎨" }]],
-  [/^Looking for a tool/, [{ type: 0, line: "I'm playing treasure hunt in the toolbox 🧰" }]],
-  [/^Using a connector/, [{ type: 2, line: "I'm listening to the hold music 🎵" }]],
-  [/^Setting a timer/, [{ type: 3, line: "I'm watching the clock 👀" }]],
-  [/^Managing sessions/, [{ type: 3, line: "Clawd is watching all the other Clawds 👀" }]],
+  [/^Deleting/, [{ type: 3, line: v("Clawd is watching files say goodbye 👋", "Clawd is watching files say goodbye, RIP 👋") }]],
+  [/^Talking to GitHub/, [{ type: 3, line: v("I'm watching the checks turn green 🟢", "I'm watching the checks turn green, please 🟢") }]],
+  [/^Running containers/, [{ type: 0, line: v("I'm playing with shipping containers 🚢", "I'm playing with shipping containers, dock life 🚢") }]],
+  [/^Working/, [{ type: 2, line: v("I'm listening to work noises 🎧", "I'm listening to work noises, peak ASMR 🎧") }]],
+  [/^Using a skill/, [{ type: 0, line: v("I'm playing a very hard level 🎮", "I'm playing a very hard level, no hit 🎮") }]],
+  [/^Working on a page/, [{ type: 0, line: v("I'm playing dress-up with the page 🎨", "I'm playing dress-up with the page, slay 🎨") }]],
+  [/^Looking for a tool/, [{ type: 0, line: v("I'm playing treasure hunt in the toolbox 🧰", "I'm playing treasure hunt in the toolbox fr 🧰") }]],
+  [/^Using a connector/, [{ type: 2, line: v("I'm listening to the hold music 🎵", "I'm listening to the hold music, it slaps 🎵") }]],
+  [/^Setting a timer/, [{ type: 3, line: v("I'm watching the clock 👀", "I'm watching the clock, tick tock 👀") }]],
+  [/^Managing sessions/, [{ type: 3, line: v("Clawd is watching all the other Clawds 👀", "Clawd is watching all the other Clawds, multiverse 👀") }]],
 ];
 
 export function petWish(mood: Mood, action?: string) {

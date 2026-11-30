@@ -1,4 +1,7 @@
 import * as assert from "assert";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "fs";
+import { tmpdir } from "os";
+import { join } from "path";
 import { parsePetCount, parsePetUrl, petButtons } from "../pet-button";
 import { momentLines, petChatter, petLine, petMood, petReaction, petWish, situationLines, statsLines, type Mood } from "../pet";
 import { petToken } from "../pet-state";
@@ -215,6 +218,27 @@ suite("Pet", () => {
         const { length } = petLine(mood);
         assert.ok(length >= 2 && length <= 128);
       }
+    }
+  });
+
+  test("the brainrot preset says the same lines with slang", () => {
+    const dir = mkdtempSync(join(tmpdir(), "clawd-"));
+    const saved = process.env.LOCALAPPDATA;
+    const load = (): typeof import("../pet") => {
+      delete require.cache[require.resolve("../pet")];
+      return require("../pet");
+    };
+    try {
+      process.env.LOCALAPPDATA = dir;
+      mkdirSync(join(dir, "better-presence"));
+      writeFileSync(join(dir, "better-presence", "settings.json"), '{ "lines": "brainrot" }');
+      const pet = load();
+      assert.ok(pet.momentLines("busy", "Thinking", { ...emptyStats(), interrupted: true }).includes("I stopped. Mid-snip. 💀"));
+      assert.ok(pet.statsLines(emptyStats(), 0).includes("I have you all to myself 🥰"));
+    } finally {
+      process.env.LOCALAPPDATA = saved;
+      load();
+      rmSync(dir, { recursive: true, force: true });
     }
   });
 });

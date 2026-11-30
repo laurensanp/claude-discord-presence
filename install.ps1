@@ -10,6 +10,22 @@
   $dir = "$env:LOCALAPPDATA\better-presence"
   $companion = "$dir\companion.js"
   $buttonFile = "$dir\clawd-button.txt"
+  $settingsFile = "$dir\settings.json"
+  # The same as DEFAULT_SETTINGS in src/settings.ts, a unit test compares them
+  $defaultSettings = @'
+{
+  "lines": "default",
+  "clawd": true,
+  "wishes": true,
+  "timer": "auto",
+  "showSessionName": true,
+  "showFolder": true,
+  "showFiles": true,
+  "showBranch": true,
+  "showTaskSteps": true,
+  "showModel": true
+}
+'@
   # Says what to undo: "installed" when this installer added Vencord, "enabled" when it was already there
   $vencordMark = "$dir\clawd-vencord.txt"
   $vencordSettings = "$env:APPDATA\Vencord\settings\settings.json"
@@ -401,6 +417,7 @@
     Invoke-WebRequest "$base/companion.js" -OutFile $download -UseBasicParsing
     Stop-Companion
     Move-Item $download $companion -Force
+    New-SettingsFile
     Write-Ok "Installed to $dir"
 
     Write-Step "Setting up autostart"
@@ -507,6 +524,38 @@
     }
   }
 
+  # Kept as it is, so an update doesn't undo the user's choice
+  function New-SettingsFile {
+    if (-not (Test-Path $settingsFile)) {
+      New-Item -ItemType Directory -Force $dir | Out-Null
+      Set-Content $settingsFile $defaultSettings -Encoding ASCII
+    }
+  }
+
+  # The companion reads the settings when it starts
+  function Invoke-Settings {
+    $wasRunning = [bool](Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.CommandLine -match "better-presence.companion" })
+    New-SettingsFile
+    Write-Section "Settings"
+    Write-Text "lines            `"default`" or `"brainrot`" (the same lines with slang and emojis)"
+    Write-Text "clawd            false hides Clawd and the Pet Clawd button from the card"
+    Write-Text "wishes           false keeps Clawd from switching to Playing, Listening or Watching"
+    Write-Text "timer            `"auto`", `"limit`" (5h limit reset), `"project`" (time in the folder) or `"none`""
+    Write-Text "showSessionName, showFolder, showFiles, showBranch, showTaskSteps, showModel"
+    Write-Text "                 false keeps that off Discord"
+    Write-Text "A wrong value falls back to its default."
+    Write-Host ""
+    # Notepad may open it as a tab in a window that's already open, so waiting for it to close doesn't work
+    Start-Process notepad.exe -ArgumentList "`"$settingsFile`""
+    Read-Host "  Save the file in Notepad, then press Enter here" | Out-Null
+    Stop-Companion
+    if ($wasRunning) {
+      Start-Companion
+      Write-Ok "Restarted the companion"
+    }
+    Write-Text "The VS Code extension picks it up after 'Developer: Reload Window'."
+  }
+
   try {
     Write-Host ""
     Write-Host "  Claude Discord Presence" -ForegroundColor Yellow
@@ -517,11 +566,12 @@
       $hasButton = Test-Path $buttonFile
       $buttonOption = if ($hasButton) { "Turn off the Pet Clawd button" } else { "Set up the Pet Clawd button" }
       $ownOption = if (Test-Path $vencordMark) { "Hide the button from yourself again (Vencord)" } else { "See the button yourself (Vencord)" }
-      $options = @("Update", $buttonOption) + $(if ($hasButton) { @($ownOption) } else { @() }) + @("Remove", "Cancel")
+      $options = @("Update", "Settings", $buttonOption) + $(if ($hasButton) { @($ownOption) } else { @() }) + @("Remove", "Cancel")
       switch ($options[(Choose $options)]) {
         "Update" { Invoke-Install }
         $buttonOption { Invoke-ButtonSetting }
         $ownOption { Invoke-OwnButtonSetting }
+        "Settings" { Invoke-Settings }
         "Remove" { Invoke-Remove }
       }
     } else {

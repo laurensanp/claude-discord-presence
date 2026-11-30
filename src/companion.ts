@@ -12,6 +12,7 @@ import { petChatter, petMood, petReaction, petWish, type Mood, type Wish } from 
 import { parsePetCount, petButtons, readPetUrl } from "./pet-button";
 import { clearPetState, petToken, startPet, writePetState } from "./pet-state";
 import { currentStep, modelName, readStats, type SessionStats } from "./session-stats";
+import { readSettings } from "./settings";
 
 const CHECK_MS = 1_000;
 // Discord only displays about one update per 15 s
@@ -27,6 +28,7 @@ const PET_DONE_MS = 8_000;
 // User wished 10 s; with one send per 15 s a shorter span could fall between two sends and never show
 const PROJECT_TIME_MS = 15_000;
 const projectClock = new ProjectClock();
+const settings = readSettings();
 const PET_CHECK_MS = 5_000;
 const PET_CHECK_TIMEOUT_MS = 4_000;
 // Long enough to reach Discord, and how often someone pressing the button can make Clawd react
@@ -150,7 +152,7 @@ function rotate(mood: Mood, session: AppSession, stats: SessionStats, others: nu
     if (mood !== lastMood || Date.now() >= wishUntil) {
       wish = undefined;
     }
-    if (!wish && Math.random() < WISH_CHANCE) {
+    if (!wish && settings.wishes && Math.random() < WISH_CHANCE) {
       wish = petWish(mood, action);
       wishUntil = Date.now() + WISH_MS;
     }
@@ -165,21 +167,31 @@ function rotate(mood: Mood, session: AppSession, stats: SessionStats, others: nu
   }
 }
 
-function buildActivity(session: AppSession, others: number) {
+function buildActivity(found: AppSession, others: number) {
+  // What the settings hide never reaches the card or Clawd's lines
+  const session = settings.showSessionName ? found : { ...found, name: undefined };
   const busy = session.status === "busy";
   const idleMs = Date.now() - (session.updatedAt ?? session.startedAt);
   const mood = petMood(busy, idleMs);
-  const folder = session.cwd.includes("scratch-workspaces")
+  const folder = !settings.showFolder || session.cwd.includes("scratch-workspaces")
     ? undefined
     : basename(session.cwd);
-  const stats = readStats(session);
+  const read = readStats(session);
+  const stats = {
+    ...read,
+    action: settings.showFiles ? read.action : read.action?.replace(/^(Editing|Reading) .+$/, "$1 a file"),
+    branch: settings.showBranch ? read.branch : undefined,
+    model: settings.showModel ? read.model : undefined,
+  };
   const current = busy ? stats.action : undefined;
   rotate(mood, session, stats, others, folder, current);
   const action = busy ? (current ?? "Working") : "Waiting";
-  const step = busy ? currentStep(stats) : undefined;
+  const step = busy && settings.showTaskSteps ? currentStep(stats) : undefined;
   const model = modelName(stats.model);
-  const reset = limitReset(busy);
+  // No limit request when the card doesn't show it
+  const reset = settings.timer === "auto" || settings.timer === "limit" ? limitReset(busy) : undefined;
   const projectStart = projectClock.start(session.cwd, Date.now());
+  const showLimit = reset && (settings.timer === "limit" || Date.now() % 60_000 >= PROJECT_TIME_MS);
   // While Claude works no wish shows: Playing puts the app's icon next to the name in voice
   const shownWish = busy ? undefined : wish;
   return {
@@ -196,13 +208,13 @@ function buildActivity(session: AppSession, others: number) {
     assets: {
       large_image: CLAUDE_ICON,
       large_text: assetText(model ? `${model} · Claude Code` : "Claude Code"),
-      small_image: CLAWD_ICON,
-      small_text: assetText(shownWish?.line ?? lastLine),
+      small_image: settings.clawd ? CLAWD_ICON : undefined,
+      small_text: settings.clawd ? assetText(shownWish?.line ?? lastLine) : undefined,
     },
-    // Discord shows one timer: the countdown to the 5h limit reset, at the start of every minute the project time
-    timestamps:
-      reset && Date.now() % 60_000 >= PROJECT_TIME_MS ? { end: reset } : { start: projectStart },
-    buttons: petButtons(petUrl),
+    // Discord shows one timer: the countdown to the 5h limit reset, with "auto" at the start of every minute the project time
+    timestamps: settings.timer === "none" ? undefined : showLimit ? { end: reset } : { start: projectStart },
+    // A Pet Clawd button without Clawd makes no sense
+    buttons: settings.clawd ? petButtons(petUrl) : undefined,
   };
 }
 
@@ -246,7 +258,7 @@ function check() {
   checkPets();
   const others = sessions.filter((other) => other.sessionId !== session.sessionId).length;
   const activity = buildActivity(session, others);
-  publishPetState(session, activity.assets.small_text);
+  publishPetState(session, activity.assets.small_text ?? lastLine);
   if (!client) {
     connect();
     return;

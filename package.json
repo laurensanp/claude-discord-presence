@@ -2,7 +2,7 @@
   "name": "better-vscode-presence",
   "displayName": "Claude Discord Presence",
   "description": "Unofficial. Show what Claude Code and VS Code are working on as your Discord Rich Presence.",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "publisher": "kevinpartizan",
   "license": "MIT",
   "repository": {
@@ -38,7 +38,7 @@
     "check-types": "tsc --noEmit",
     "lint": "eslint src",
     "test": "vscode-test",
-    "test:unit": "tsc -p . --outDir out && mocha --ui tdd \"out/test/**/*.test.js\""
+    "test:unit": "tsc -p . --outDir out && mocha --ui tdd --file out/test/setup.js \"out/test/**/*.test.js\""
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",

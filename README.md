@@ -64,6 +64,25 @@ Adds a button to your Discord status. When someone presses it, Clawd reacts on y
 
 Run the installer again to set it up later or turn it off.
 
+### Settings
+
+Run the installer again and choose Settings. It opens `settings.json` in Notepad. Save it, press Enter in the installer and the companion restarts with the new settings. Updates keep your file.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `lines` | `"default"` | `"brainrot"`: Clawd says the same lines with slang and emojis ("Rude fr 😭") |
+| `clawd` | `true` | `false` hides Clawd and the Pet Clawd button from your status |
+| `wishes` | `true` | `false`: while waiting, Clawd doesn't switch to Playing, Listening or Watching |
+| `timer` | `"auto"` | `"auto"`: countdown to the 5h limit reset, the time in the folder at the start of each minute. `"limit"`: only the countdown, `"project"`: only the folder time, `"none"`: no timer |
+| `showSessionName` | `true` | `false` keeps the session name off Discord |
+| `showFolder` | `true` | `false` keeps the folder name off Discord |
+| `showFiles` | `true` | `false` shows "Editing a file" instead of the file name |
+| `showBranch` | `true` | `false` keeps the git branch out of Clawd's lines |
+| `showTaskSteps` | `true` | `false` hides the task list steps |
+| `showModel` | `true` | `false` hides the model, like Opus 5.5 |
+
+A wrong value falls back to its default. The VS Code extension only uses `lines`.
+
 ### Add-on: Clawd Buddy
 
 Want Clawd on your desktop too? [Clawd Buddy](https://github.com/laurensanp/clawd-buddy) walks your taskbar and says the same lines as your Discord status. It's optional and installs with its own line.
