@@ -561,6 +561,11 @@
     if (-not (Test-Path $settingsFile)) {
       New-Item -ItemType Directory -Force $dir | Out-Null
       Set-Content $settingsFile $defaultSettings -Encoding ASCII
+    } else {
+      # Only the note next to "lines" from 0.11 is updated, values stay
+      $text = [IO.File]::ReadAllText($settingsFile)
+      $new = $text -replace '// default \| brainrot(?! \|)', '// default | brainrot | kurzgesagt'
+      if ($new -ne $text) { [IO.File]::WriteAllText($settingsFile, $new) }
     }
   }
 
