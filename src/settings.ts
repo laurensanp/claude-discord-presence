@@ -7,7 +7,7 @@ export const DEFAULT_SETTINGS = {
     /** Replaces "Clawd" in every line */
     name: "Clawd",
     talk: {
-      /** "default" or "brainrot": the same lines with slang and emojis */
+      /** "default", "brainrot" (the same lines with slang and emojis) or "kurzgesagt" (dry German officialese) */
       lines: "default",
       /** Percent of lines that get an extra mood emoji */
       emojis: 25,
@@ -49,7 +49,7 @@ const length = (min: number, max: number) => (value: unknown) => (value as strin
 
 const checks: Record<string, (value: unknown) => boolean> = {
   "clawd.name": length(1, 32),
-  "clawd.talk.lines": oneOf("default", "brainrot"),
+  "clawd.talk.lines": oneOf("default", "brainrot", "kurzgesagt"),
   "clawd.talk.emojis": between(0, 100),
   "clawd.talk.every": between(15, 600),
   "clawd.moods.hungryAfter": between(1, 1440),

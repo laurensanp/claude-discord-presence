@@ -243,4 +243,25 @@ suite("Pet", () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  test("the kurzgesagt preset says the same lines in German", () => {
+    const dir = mkdtempSync(join(tmpdir(), "clawd-"));
+    const saved = process.env.LOCALAPPDATA;
+    const load = (): typeof import("../pet") => {
+      delete require.cache[require.resolve("../pet")];
+      return require("../pet");
+    };
+    try {
+      process.env.LOCALAPPDATA = dir;
+      mkdirSync(join(dir, "better-presence"));
+      writeFileSync(join(dir, "better-presence", "settings.json"), '{ "lines": "kurzgesagt" }');
+      const pet = load();
+      assert.ok(pet.momentLines("busy", "Thinking", { ...emptyStats(), interrupted: true }).includes("Angehalten. Mitten im Schnitt."));
+      assert.ok(pet.statsLines(emptyStats(), 0).includes("Ich habe Sie ganz für mich. Exklusiv."));
+    } finally {
+      process.env.LOCALAPPDATA = saved;
+      load();
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });

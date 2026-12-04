@@ -73,7 +73,7 @@ Settings come in groups:
 | Setting | Default | What it does |
 |---|---|---|
 | `clawd.name` | `"Clawd"` | Clawd's name in every line, up to 32 characters |
-| `clawd.talk.lines` | `"default"` | `"brainrot"`: the same lines with slang and emojis ("Rude fr 😭") |
+| `clawd.talk.lines` | `"default"` | `"brainrot"`: the same lines with slang and emojis ("Rude fr 😭"), `"kurzgesagt"`: the same lines in dry German officialese ("Kein Verstoß.") |
 | `clawd.talk.emojis` | `25` | percent of lines that get an extra emoji |
 | `clawd.talk.every` | `15` | seconds until Clawd says something new, 15 to 600 |
 | `clawd.moods.hungryAfter` | `10` | minutes without a prompt until Clawd gets hungry |

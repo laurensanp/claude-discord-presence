@@ -21,7 +21,7 @@
     "name": "Clawd",               // call me whatever you want
 
     "talk": {
-      "lines":  "default",         // default | brainrot
+      "lines":  "default",         // default | brainrot | kurzgesagt
       "emojis": 25,                // % of lines with an extra emoji
       "every":  15                 // seconds until I say something new, 15-600
     },
